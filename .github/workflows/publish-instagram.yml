@@ -1,0 +1,42 @@
+name: Publish Queued Restaurants to Instagram
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/data/restaurants.json'
+      - 'public/photos/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Publish queued posts to @howard.eats.food
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          SITE_BASE_URL: ${{ vars.SITE_BASE_URL }}
+        run: node scripts/publish-instagram.mjs
+
+      - name: Commit published Instagram permalinks back to restaurants.json
+        run: |
+          if ! git diff --quiet src/data/restaurants.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/data/restaurants.json
+            git commit -m "chore: record published Instagram post(s) [skip ci]"
+            git push
+          fi

@@ -46,7 +46,7 @@ export function countInlinePhotos(restaurants: RestaurantEntry[]): number {
 }
 
 export const DEFAULT_GITHUB_CONFIG: GitHubRepoConfig = {
-  owner: '',
+  owner: 'howardchung',
   repo: '',
   branch: 'main',
 };
@@ -244,6 +244,7 @@ export async function commitJournalToGitHub({
     const safeRestaurantDir = sanitizePathSlug(restaurant.id, 'visit');
     const nextPhotos = [];
     const repoPhotos = [];
+    const urlRemap = new Map<string, { nextUrl: string; repoUrl: string }>();
 
     for (const photo of restaurant.photos) {
       const dataMatch = /^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(
@@ -272,6 +273,9 @@ export async function commitJournalToGitHub({
         const publicRawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(
           owner,
         )}/${encodeURIComponent(repo)}/${encodedBranch}/${repoRelativePath}`;
+        const repoUrl = `/photos/${safeRestaurantDir}/${safePhotoName}.${rawExt}`;
+
+        urlRemap.set(photo.url, { nextUrl: publicRawUrl, repoUrl });
 
         nextPhotos.push({
           ...photo,
@@ -279,7 +283,7 @@ export async function commitJournalToGitHub({
         });
         repoPhotos.push({
           ...photo,
-          url: `/photos/${safeRestaurantDir}/${safePhotoName}.${rawExt}`,
+          url: repoUrl,
         });
         uploadedPhotoCount += 1;
       } else {
@@ -288,13 +292,22 @@ export async function commitJournalToGitHub({
       }
     }
 
+    const nextSelectedUrls = Array.isArray(restaurant.instagramPhotoUrls)
+      ? restaurant.instagramPhotoUrls.map((u) => urlRemap.get(u)?.nextUrl ?? u)
+      : undefined;
+    const repoSelectedUrls = Array.isArray(restaurant.instagramPhotoUrls)
+      ? restaurant.instagramPhotoUrls.map((u) => urlRemap.get(u)?.repoUrl ?? u)
+      : undefined;
+
     updatedRestaurants.push({
       ...restaurant,
       photos: nextPhotos,
+      ...(nextSelectedUrls ? { instagramPhotoUrls: nextSelectedUrls } : {}),
     });
     repoRestaurants.push({
       ...restaurant,
       photos: repoPhotos,
+      ...(repoSelectedUrls ? { instagramPhotoUrls: repoSelectedUrls } : {}),
     });
   }
 

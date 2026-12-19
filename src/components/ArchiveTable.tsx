@@ -1,4 +1,5 @@
-import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import type { RestaurantEntry } from '../types/restaurant';
 
 interface ArchiveTableProps {
@@ -6,52 +7,152 @@ interface ArchiveTableProps {
   onSelect: (restaurant: RestaurantEntry) => void;
 }
 
+type ArchiveSortKey = 'visitDate' | 'name' | 'city' | 'cuisine' | 'rating';
+type SortDirection = 'asc' | 'desc';
+
 export function ArchiveTable({ restaurants, onSelect }: ArchiveTableProps) {
-  const chronological = [...restaurants].sort((a, b) =>
-    b.visitDate.localeCompare(a.visitDate),
-  );
+  const [sortKey, setSortKey] = useState<ArchiveSortKey>('visitDate');
+  const [sortDir, setSortDir] = useState<SortDirection>('desc');
+
+  const handleSort = (key: ArchiveSortKey) => {
+    if (sortKey === key) {
+      setSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortKey(key);
+      setSortDir(key === 'visitDate' || key === 'rating' ? 'desc' : 'asc');
+    }
+  };
+
+  const sortedRestaurants = useMemo(() => {
+    const dir = sortDir === 'asc' ? 1 : -1;
+    return [...restaurants].sort((a, b) => {
+      switch (sortKey) {
+        case 'name':
+          return a.name.localeCompare(b.name) * dir;
+        case 'city':
+          return (a.city.localeCompare(b.city) || a.name.localeCompare(b.name)) * dir;
+        case 'cuisine':
+          return (
+            (a.cuisine.localeCompare(b.cuisine) ||
+              (a.cuisineSubtype || '').localeCompare(b.cuisineSubtype || '') ||
+              a.name.localeCompare(b.name)) * dir
+          );
+        case 'rating':
+          return (((a.rating ?? -1) - (b.rating ?? -1)) || a.visitDate.localeCompare(b.visitDate)) * dir;
+        case 'visitDate':
+        default:
+          return a.visitDate.localeCompare(b.visitDate) * dir;
+      }
+    });
+  }, [restaurants, sortKey, sortDir]);
+
+  const renderSortIcon = (key: ArchiveSortKey) => {
+    if (sortKey !== key) {
+      return <ArrowUpDown className="h-3 w-3 text-[#6E6A62]" aria-hidden="true" />;
+    }
+    return sortDir === 'asc' ? (
+      <ArrowUp className="h-3 w-3 text-[#EB634E]" aria-hidden="true" />
+    ) : (
+      <ArrowDown className="h-3 w-3 text-[#EB634E]" aria-hidden="true" />
+    );
+  };
 
   return (
-    <section id="archive" className="scroll-mt-20 border-t border-[#E6E4DD] py-16 sm:py-20">
+    <section id="archive" className="scroll-mt-20 border-t border-[#272623] py-16 sm:py-20">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-medium text-[#57554F]">Chronological Index</p>
-            <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#141413]">
+            <p className="text-xs font-medium text-[#9B968C]">Chronological Index</p>
+            <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#F3F1EC]">
               Complete Dining Log
             </h2>
           </div>
-          <p className="font-mono text-xs tabular-nums text-[#57554F]">
-            {chronological.length} recorded tables · 2023–2026
+          <p className="font-mono text-xs tabular-nums text-[#9B968C]">
+            {sortedRestaurants.length} recorded tables · 2023–2026
           </p>
         </div>
 
         <div className="mt-8 overflow-x-auto">
           <table className="w-full min-w-[680px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-[#141413]/20 text-xs font-medium text-[#57554F]">
-                <th className="py-3 pr-4 font-medium">Date</th>
-                <th className="py-3 px-4 font-medium">Restaurant</th>
-                <th className="py-3 px-4 font-medium">City</th>
-                <th className="py-3 px-4 font-medium">Cuisine</th>
+              <tr className="border-b border-[#32302C] text-xs font-medium text-[#9B968C]">
+                <th className="py-3 pr-4 font-medium">
+                  <button
+                    type="button"
+                    onClick={() => handleSort('visitDate')}
+                    className={`inline-flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-[#F3F1EC] cursor-pointer ${
+                      sortKey === 'visitDate' ? 'text-[#F3F1EC]' : ''
+                    }`}
+                  >
+                    Date
+                    {renderSortIcon('visitDate')}
+                  </button>
+                </th>
+                <th className="py-3 px-4 font-medium">
+                  <button
+                    type="button"
+                    onClick={() => handleSort('name')}
+                    className={`inline-flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-[#F3F1EC] cursor-pointer ${
+                      sortKey === 'name' ? 'text-[#F3F1EC]' : ''
+                    }`}
+                  >
+                    Restaurant
+                    {renderSortIcon('name')}
+                  </button>
+                </th>
+                <th className="py-3 px-4 font-medium">
+                  <button
+                    type="button"
+                    onClick={() => handleSort('city')}
+                    className={`inline-flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-[#F3F1EC] cursor-pointer ${
+                      sortKey === 'city' ? 'text-[#F3F1EC]' : ''
+                    }`}
+                  >
+                    City
+                    {renderSortIcon('city')}
+                  </button>
+                </th>
+                <th className="py-3 px-4 font-medium">
+                  <button
+                    type="button"
+                    onClick={() => handleSort('cuisine')}
+                    className={`inline-flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-[#F3F1EC] cursor-pointer ${
+                      sortKey === 'cuisine' ? 'text-[#F3F1EC]' : ''
+                    }`}
+                  >
+                    Cuisine
+                    {renderSortIcon('cuisine')}
+                  </button>
+                </th>
                 <th className="py-3 px-4 font-medium text-right">Photos</th>
-                <th className="py-3 px-4 font-medium text-right">Rating</th>
+                <th className="py-3 px-4 font-medium text-right">
+                  <button
+                    type="button"
+                    onClick={() => handleSort('rating')}
+                    className={`inline-flex items-center justify-end gap-1.5 whitespace-nowrap transition-colors hover:text-[#F3F1EC] cursor-pointer ${
+                      sortKey === 'rating' ? 'text-[#F3F1EC]' : ''
+                    }`}
+                  >
+                    Rating
+                    {renderSortIcon('rating')}
+                  </button>
+                </th>
                 <th className="py-3 pl-4 font-medium text-right">Instagram</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E6E4DD] text-sm">
-              {chronological.map((restaurant) => {
+            <tbody className="divide-y divide-[#22211E] text-sm">
+              {sortedRestaurants.map((restaurant) => {
                 const isPosted = restaurant.instagramPosts.length > 0;
                 return (
                   <tr
                     key={restaurant.id}
                     onClick={() => onSelect(restaurant)}
-                    className="group cursor-pointer transition-colors hover:bg-white"
+                    className="group cursor-pointer transition-colors hover:bg-[#151513]"
                   >
-                    <td className="py-3.5 pr-4 font-mono text-xs tabular-nums text-[#57554F] whitespace-nowrap">
+                    <td className="py-3.5 pr-4 font-mono text-xs tabular-nums text-[#9B968C] whitespace-nowrap">
                       {restaurant.visitDate}
                     </td>
-                    <td className="py-3.5 px-4 font-serif text-base font-medium text-[#141413] group-hover:text-[#C83E2B] transition-colors">
+                    <td className="py-3.5 px-4 font-serif text-base font-medium text-[#F3F1EC] group-hover:text-[#EB634E] transition-colors">
                       <a
                         href={`/restaurants/${encodeURIComponent(restaurant.id)}`}
                         onClick={(e) => {
@@ -65,30 +166,35 @@ export function ArchiveTable({ restaurants, onSelect }: ArchiveTableProps) {
                       >
                         {restaurant.name}
                         {restaurant.michelinStars > 0 && (
-                          <span className="ml-1 text-[#C83E2B]" title="Michelin Star">
+                          <span className="ml-1 text-[#EB634E]" title="Michelin Star">
                             {'*'.repeat(restaurant.michelinStars)}
                           </span>
                         )}
                       </a>
                     </td>
-                    <td className="py-3.5 px-4 text-[#57554F] whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-[#9B968C] whitespace-nowrap">
                       {restaurant.city}
                     </td>
-                    <td className="py-3.5 px-4 text-[#57554F]">{restaurant.cuisine}</td>
-                    <td className="py-3.5 px-4 text-right font-mono text-xs tabular-nums text-[#57554F]">
+                    <td className="py-3.5 px-4 text-[#D5D2CA]">
+                      <span>{restaurant.cuisine}</span>
+                      {restaurant.cuisineSubtype && (
+                        <span className="text-[#8E897F]"> · {restaurant.cuisineSubtype}</span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-4 text-right font-mono text-xs tabular-nums text-[#9B968C]">
                       {restaurant.photos.length}
                     </td>
-                    <td className="py-3.5 px-4 text-right font-mono text-xs font-medium tabular-nums text-[#141413]">
+                    <td className="py-3.5 px-4 text-right font-mono text-xs font-medium tabular-nums text-[#F3F1EC]">
                       {restaurant.rating !== null ? `${restaurant.rating.toFixed(1)}/10` : '—'}
                     </td>
                     <td className="py-3.5 pl-4 text-right whitespace-nowrap">
                       {isPosted ? (
-                        <span className="inline-flex items-center justify-end gap-1 text-xs font-medium text-[#1F6A4A]">
+                        <span className="inline-flex items-center justify-end gap-1 text-xs font-medium text-[#52C088]">
                           <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                           Posted
                         </span>
                       ) : (
-                        <span className="inline-flex items-center justify-end gap-1 text-xs text-[#57554F] group-hover:text-[#141413]">
+                        <span className="inline-flex items-center justify-end gap-1 text-xs text-[#9B968C] group-hover:text-[#F3F1EC]">
                           Open
                           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </span>

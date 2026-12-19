@@ -43,6 +43,7 @@ export interface RestaurantEntry {
   city: string;
   neighborhood: string;
   cuisine: string;
+  cuisineSubtype?: string;
   coordinates?: {
     lat: number;
     lng: number;
@@ -54,6 +55,7 @@ export interface RestaurantEntry {
   photos: RestaurantPhoto[];
   publishToInstagram?: boolean;
   instagramCaption?: string;
+  instagramPhotoUrls?: string[];
   instagramPosts: InstagramPostRecord[];
   updatedAt: string;
 }

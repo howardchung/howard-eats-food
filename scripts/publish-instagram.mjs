@@ -5,10 +5,11 @@ const IG_GRAPH_BASE = 'https://graph.instagram.com/v21.0';
 const RESTAURANTS_PATH = path.resolve(process.cwd(), 'src', 'data', 'restaurants.json');
 const PUBLIC_PHOTOS_DIR = path.resolve(process.cwd(), 'public', 'photos');
 const SUPPORTED_PHOTO_EXT = /\.(jpe?g|png|webp|avif|gif)$/i;
+const MAX_INSTAGRAM_PHOTOS = 20;
 
 function getRestaurantPhotoUrls(entry) {
   const dirPrefix = `/photos/${entry.id}/`;
-  const urls = [];
+  const discoveredUrls = [];
 
   const dirPath = path.join(PUBLIC_PHOTOS_DIR, entry.id);
   if (fs.existsSync(dirPath)) {
@@ -18,7 +19,7 @@ function getRestaurantPhotoUrls(entry) {
       .map((d) => d.name)
       .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
     for (const file of files) {
-      urls.push(`${dirPrefix}${file}`);
+      discoveredUrls.push(`${dirPrefix}${file}`);
     }
   }
 
@@ -27,12 +28,31 @@ function getRestaurantPhotoUrls(entry) {
       if (!p || typeof p !== 'object') continue;
       if (typeof p.file === 'string' && p.file.trim()) continue;
       if (typeof p.url === 'string' && p.url.trim() && !p.url.startsWith(dirPrefix)) {
-        urls.push(p.url.trim());
+        discoveredUrls.push(p.url.trim());
       }
     }
   }
 
-  return urls;
+  if (Array.isArray(entry.instagramPhotoUrls) && entry.instagramPhotoUrls.length > 0) {
+    const availableSet = new Set(discoveredUrls);
+    const seen = new Set();
+    const selected = [];
+    for (const rawUrl of entry.instagramPhotoUrls) {
+      if (typeof rawUrl !== 'string') continue;
+      const trimmed = rawUrl.trim();
+      if (!trimmed || seen.has(trimmed)) continue;
+      if (availableSet.has(trimmed) || trimmed.startsWith('https://')) {
+        seen.add(trimmed);
+        selected.push(trimmed);
+        if (selected.length >= MAX_INSTAGRAM_PHOTOS) break;
+      }
+    }
+    if (selected.length > 0) {
+      return selected;
+    }
+  }
+
+  return discoveredUrls.slice(0, MAX_INSTAGRAM_PHOTOS);
 }
 
 const accessToken = process.env.INSTAGRAM_ACCESS_TOKEN?.trim();
@@ -66,7 +86,8 @@ function buildCaption(entry) {
       : entry.city;
 
   const lines = [`${entry.name}${stars} — ${location}`];
-  const meta = [entry.cuisine];
+  const cuisineLabel = [entry.cuisine, entry.cuisineSubtype].filter(Boolean).join(' · ');
+  const meta = cuisineLabel ? [cuisineLabel] : [];
   if (entry.visitDate) meta.push(formatVisitDate(entry.visitDate));
   if (typeof entry.rating === 'number') meta.push(`${entry.rating.toFixed(1)}/10`);
   lines.push(meta.join(' · '));
@@ -185,7 +206,7 @@ async function resolveAccount() {
 }
 
 async function publishRestaurant(entry, account) {
-  const photoUrls = getRestaurantPhotoUrls(entry).slice(0, 10);
+  const photoUrls = getRestaurantPhotoUrls(entry).slice(0, MAX_INSTAGRAM_PHOTOS);
   if (photoUrls.length === 0) {
     console.log(`Skipping "${entry.name}" — no photos found in public/photos/${entry.id}/ or restaurants.json.`);
     return false;

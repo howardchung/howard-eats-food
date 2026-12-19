@@ -6,7 +6,8 @@
     "visitDate": "2026-09-02",
     "city": "Sydney",
     "neighborhood": "Surry Hills",
-    "cuisine": "Wood-Fired Contemporary",
+    "cuisine": "Australian",
+    "cuisineSubtype": "Wood-Fired Contemporary",
     "coordinates": {
       "lat": -33.881315,
       "lng": 151.209897
@@ -29,7 +30,8 @@
     "visitDate": "2026-07-26",
     "city": "Seattle",
     "neighborhood": "Redmond / Greater Seattle",
-    "cuisine": "Contemporary Japanese",
+    "cuisine": "Japanese",
+    "cuisineSubtype": "Contemporary",
     "coordinates": {
       "lat": 47.667253,
       "lng": -122.102364
@@ -51,7 +53,8 @@
     "visitDate": "2026-06-24",
     "city": "Seattle",
     "neighborhood": "Wallingford",
-    "cuisine": "Pacific Northwest",
+    "cuisine": "American",
+    "cuisineSubtype": "Pacific Northwest",
     "coordinates": {
       "lat": 47.66119,
       "lng": -122.340092
@@ -73,7 +76,8 @@
     "visitDate": "2026-03-23",
     "city": "Paris",
     "neighborhood": "11th Arrondissement",
-    "cuisine": "Neo-Bistro / French",
+    "cuisine": "French",
+    "cuisineSubtype": "Neo-Bistro",
     "coordinates": {
       "lat": 48.853611,
       "lng": 2.38062
@@ -96,7 +100,8 @@
     "visitDate": "2026-02-13",
     "city": "Seattle",
     "neighborhood": "Hillman City",
-    "cuisine": "Filipino-American Tasting",
+    "cuisine": "Filipino",
+    "cuisineSubtype": "Filipino-American Tasting",
     "coordinates": {
       "lat": 47.55171,
       "lng": -122.278223
@@ -119,7 +124,8 @@
     "visitDate": "2026-01-10",
     "city": "Seattle",
     "neighborhood": "Lower Queen Anne",
-    "cuisine": "Edomae Sushi",
+    "cuisine": "Japanese",
+    "cuisineSubtype": "Edomae Sushi",
     "coordinates": {
       "lat": 47.62443,
       "lng": -122.3577
@@ -141,7 +147,8 @@
     "visitDate": "2025-09-26",
     "city": "Seattle",
     "neighborhood": "Capitol Hill",
-    "cuisine": "Kaiseki & Edomae Omakase",
+    "cuisine": "Japanese",
+    "cuisineSubtype": "Kaiseki & Edomae Omakase",
     "coordinates": {
       "lat": 47.62058,
       "lng": -122.3213
@@ -164,7 +171,8 @@
     "visitDate": "2024-01-20",
     "city": "Seattle",
     "neighborhood": "Pike Place Market",
-    "cuisine": "Edomae Sushi",
+    "cuisine": "Japanese",
+    "cuisineSubtype": "Edomae Sushi",
     "coordinates": {
       "lat": 47.60997,
       "lng": -122.34138
@@ -187,7 +195,8 @@
     "visitDate": "2023-03-17",
     "city": "Seattle",
     "neighborhood": "Queen Anne",
-    "cuisine": "Pacific Northwest Fine Dining",
+    "cuisine": "American",
+    "cuisineSubtype": "Pacific Northwest Fine Dining",
     "coordinates": {
       "lat": 47.64309,
       "lng": -122.34675

@@ -9,6 +9,7 @@ import type {
 } from '../types/restaurant';
 
 const REMOVED_PLACEHOLDER_PREFIX = '/src/assets/images/';
+export const MAX_INSTAGRAM_PHOTOS = 20;
 
 function extractLocalFilename(
   restaurantId: string,
@@ -65,9 +66,35 @@ export function hydrateRestaurantEntry(raw: RawRestaurantEntry): RestaurantEntry
     };
   });
 
+  const cuisineSubtype =
+    typeof raw.cuisineSubtype === 'string' && raw.cuisineSubtype.trim()
+      ? raw.cuisineSubtype.trim()
+      : undefined;
+
+  const mergedPhotos = [...mergedDirPhotos, ...externalPhotos];
+  const validUrls = new Set(mergedPhotos.map((p) => p.url));
+  let instagramPhotoUrls: string[] | undefined;
+  if (Array.isArray(raw.instagramPhotoUrls)) {
+    const seen = new Set<string>();
+    const cleanedUrls: string[] = [];
+    for (const item of raw.instagramPhotoUrls) {
+      if (typeof item !== 'string') continue;
+      const trimmed = item.trim();
+      if (!trimmed || seen.has(trimmed) || !validUrls.has(trimmed)) continue;
+      seen.add(trimmed);
+      cleanedUrls.push(trimmed);
+      if (cleanedUrls.length >= MAX_INSTAGRAM_PHOTOS) break;
+    }
+    if (cleanedUrls.length > 0) {
+      instagramPhotoUrls = cleanedUrls;
+    }
+  }
+
   return {
     ...raw,
-    photos: [...mergedDirPhotos, ...externalPhotos],
+    ...(cuisineSubtype ? { cuisineSubtype } : { cuisineSubtype: undefined }),
+    ...(instagramPhotoUrls ? { instagramPhotoUrls } : { instagramPhotoUrls: undefined }),
+    photos: mergedPhotos,
     instagramPosts: Array.isArray(raw.instagramPosts) ? raw.instagramPosts : [],
     standoutDishes: Array.isArray(raw.standoutDishes) ? raw.standoutDishes : [],
   };
@@ -87,6 +114,37 @@ export const DEFAULT_AUTO_PUBLISH_SETTINGS: AutoPublishSettings = {
   includeRatingInCaption: true,
   includeDateInCaption: true,
 };
+
+export function resolveSelectedInstagramPhotos(
+  restaurant: Pick<RestaurantEntry, 'photos' | 'instagramPhotoUrls'>,
+): RestaurantPhoto[] {
+  if (restaurant.photos.length === 0) return [];
+  if (Array.isArray(restaurant.instagramPhotoUrls)) {
+    const byUrl = new Map(restaurant.photos.map((p) => [p.url, p]));
+    const selected: RestaurantPhoto[] = [];
+    const seen = new Set<string>();
+    for (const url of restaurant.instagramPhotoUrls) {
+      if (seen.has(url)) continue;
+      const match = byUrl.get(url);
+      if (match) {
+        seen.add(url);
+        selected.push(match);
+        if (selected.length >= MAX_INSTAGRAM_PHOTOS) break;
+      }
+    }
+    return selected;
+  }
+  return restaurant.photos.slice(0, MAX_INSTAGRAM_PHOTOS);
+}
+
+export function formatCuisine(
+  restaurant: Pick<RestaurantEntry, 'cuisine' | 'cuisineSubtype'>,
+): string {
+  const broad = restaurant.cuisine.trim();
+  const sub = restaurant.cuisineSubtype?.trim();
+  if (broad && sub) return `${broad} · ${sub}`;
+  return broad || sub || '';
+}
 
 export function formatVisitDate(isoDate: string): string {
   const parts = isoDate.split('-').map(Number);
@@ -140,7 +198,7 @@ export function buildInstagramCaption(
   const lines: string[] = [];
   lines.push(`${restaurant.name}${stars} — ${location}`);
 
-  const metaParts: string[] = [restaurant.cuisine];
+  const metaParts: string[] = [formatCuisine(restaurant)].filter(Boolean);
   if (settings.includeDateInCaption && restaurant.visitDate) {
     metaParts.push(formatVisitDate(restaurant.visitDate));
   }
@@ -196,8 +254,24 @@ export function serializeRestaurantsJson(restaurants: RestaurantEntry[]): string
       }
     }
 
-    const { photos: _unused, ...rest } = restaurant;
-    return serializedPhotos.length > 0 ? { ...rest, photos: serializedPhotos } : rest;
+    const validPhotoUrls = new Set(restaurant.photos.map((p) => p.url));
+    const { photos: _unused, cuisineSubtype, instagramPhotoUrls, ...rest } = restaurant;
+    const trimmedSubtype = cuisineSubtype?.trim();
+    const cleanedSelectedUrls = Array.isArray(instagramPhotoUrls)
+      ? Array.from(new Set(instagramPhotoUrls.map((u) => u.trim()).filter((u) => validPhotoUrls.has(u)))).slice(
+          0,
+          MAX_INSTAGRAM_PHOTOS,
+        )
+      : undefined;
+
+    const cleaned: RawRestaurantEntry = {
+      ...rest,
+      ...(trimmedSubtype ? { cuisineSubtype: trimmedSubtype } : {}),
+      ...(cleanedSelectedUrls && cleanedSelectedUrls.length > 0
+        ? { instagramPhotoUrls: cleanedSelectedUrls }
+        : {}),
+    };
+    return serializedPhotos.length > 0 ? { ...cleaned, photos: serializedPhotos } : cleaned;
   });
 
   return `${JSON.stringify(minimal, null, 2)}\n`;

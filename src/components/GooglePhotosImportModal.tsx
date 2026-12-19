@@ -251,7 +251,7 @@ export function GooglePhotosImportModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#141413]/55 p-3 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#060605]/80 p-3 sm:p-6 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="takeout-import-title"
@@ -260,7 +260,7 @@ export function GooglePhotosImportModal({
       }}
     >
       <div
-        className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#E6E4DD] bg-[#FAF9F6] shadow-2xl"
+        className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#2E2D29] bg-[#121210] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <input
@@ -277,14 +277,14 @@ export function GooglePhotosImportModal({
         />
 
         {/* Modal Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-[#E6E4DD] bg-white px-6 py-5">
+        <div className="flex items-start justify-between gap-4 border-b border-[#272623] bg-[#151513] px-6 py-5">
           <div>
-            <p className="text-xs font-medium text-[#57554F]">
+            <p className="text-xs font-medium text-[#9B968C]">
               Google Photos Takeout · Date &amp; GPS Matcher
             </p>
             <h2
               id="takeout-import-title"
-              className="mt-1 font-serif text-2xl font-medium tracking-tight text-[#141413]"
+              className="mt-1 font-serif text-2xl font-medium tracking-tight text-[#F3F1EC]"
             >
               Import Food Photos from Google Photos Archive
             </h2>
@@ -294,33 +294,33 @@ export function GooglePhotosImportModal({
             disabled={busy}
             onClick={onClose}
             aria-label="Close importer"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[#57554F] hover:bg-[#F2EFE8] hover:text-[#141413] cursor-pointer disabled:opacity-40"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[#9B968C] hover:bg-[#22211E] hover:text-[#F3F1EC] cursor-pointer disabled:opacity-40"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Filter & Folder Selection Toolbar */}
-        <div className="border-b border-[#E6E4DD] bg-[#FAF9F6] px-6 py-4">
+        <div className="border-b border-[#272623] bg-[#121210] px-6 py-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <button
               type="button"
               disabled={busy}
               onClick={() => folderInputRef.current?.click()}
-              className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-md bg-[#141413] px-4 py-2 text-sm font-medium text-[#FAF9F6] whitespace-nowrap transition-colors hover:bg-[#C83E2B] cursor-pointer disabled:opacity-50"
+              className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-md bg-[#F3F1EC] px-4 py-2 text-sm font-medium text-[#0C0C0B] whitespace-nowrap transition-colors hover:bg-[#D14935] hover:text-white cursor-pointer disabled:opacity-50"
             >
               <FolderOpen className="h-4 w-4" aria-hidden="true" />
               {selectedFiles ? 'Choose Different Takeout Folder' : 'Select Takeout Folder'}
             </button>
 
             <div className="flex flex-wrap items-center gap-2.5 text-xs">
-              <label className="flex items-center gap-1.5 text-[#57554F]">
+              <label className="flex items-center gap-1.5 text-[#9B968C]">
                 <span>Match</span>
                 <select
                   value={matchMode}
                   disabled={busy}
                   onChange={(e) => setMatchMode(e.target.value as TakeoutMatchMode)}
-                  className="rounded-md border border-[#DCD8CE] bg-white px-2.5 py-1.5 font-medium text-[#141413] cursor-pointer"
+                  className="rounded-md border border-[#32302C] bg-[#151513] px-2.5 py-1.5 font-medium text-[#F3F1EC] cursor-pointer"
                 >
                   <option value="both_or_date">Date or GPS Location</option>
                   <option value="both">Date + GPS Location Only</option>
@@ -328,26 +328,26 @@ export function GooglePhotosImportModal({
                 </select>
               </label>
 
-              <label className="flex items-center gap-1.5 text-[#57554F]">
+              <label className="flex items-center gap-1.5 text-[#9B968C]">
                 <span>Date</span>
                 <select
                   value={dateToleranceDays}
                   disabled={busy || matchMode === 'location'}
                   onChange={(e) => setDateToleranceDays(Number(e.target.value))}
-                  className="rounded-md border border-[#DCD8CE] bg-white px-2.5 py-1.5 font-medium text-[#141413] cursor-pointer disabled:opacity-50"
+                  className="rounded-md border border-[#32302C] bg-[#151513] px-2.5 py-1.5 font-medium text-[#F3F1EC] cursor-pointer disabled:opacity-50"
                 >
                   <option value={0}>Exact day</option>
                   <option value={1}>±1 day (travel safe)</option>
                 </select>
               </label>
 
-              <label className="flex items-center gap-1.5 text-[#57554F]">
+              <label className="flex items-center gap-1.5 text-[#9B968C]">
                 <span>Radius</span>
                 <select
                   value={maxDistanceKm}
                   disabled={busy}
                   onChange={(e) => setMaxDistanceKm(Number(e.target.value))}
-                  className="rounded-md border border-[#DCD8CE] bg-white px-2.5 py-1.5 font-medium text-[#141413] cursor-pointer"
+                  className="rounded-md border border-[#32302C] bg-[#151513] px-2.5 py-1.5 font-medium text-[#F3F1EC] cursor-pointer"
                 >
                   <option value={0.25}>250 m</option>
                   <option value={0.5}>500 m</option>
@@ -358,11 +358,11 @@ export function GooglePhotosImportModal({
           </div>
 
           {scanResult && (
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#57554F]">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#9B968C]">
               <span className="font-mono tabular-nums">
                 Scanned {scanResult.imageFilesScanned.toLocaleString()} photos &amp;{' '}
                 {scanResult.sidecarJsonCount.toLocaleString()} Takeout JSON files · Found{' '}
-                <strong className="font-semibold text-[#141413]">
+                <strong className="font-semibold text-[#F3F1EC]">
                   {scanResult.matches.length}
                 </strong>{' '}
                 {scanResult.matches.length === 1 ? 'match' : 'matches'} across{' '}
@@ -384,19 +384,19 @@ export function GooglePhotosImportModal({
           {error && (
             <p
               role="alert"
-              className="mb-4 rounded-md border border-[#E5B8B0] bg-[#FDF5F3] px-3.5 py-2.5 text-xs text-[#8F281A]"
+              className="mb-4 rounded-md border border-[#5A2922] bg-[#261311] px-3.5 py-2.5 text-xs text-[#F59A8E]"
             >
               {error}
             </p>
           )}
 
           {scanning && (
-            <div className="rounded-xl border border-[#E6E4DD] bg-white px-6 py-14 text-center">
-              <p className="font-serif text-lg text-[#141413]">
+            <div className="rounded-xl border border-[#272623] bg-[#151513] px-6 py-14 text-center">
+              <p className="font-serif text-lg text-[#F3F1EC]">
                 Scanning Google Photos metadata &amp; EXIF GPS...
               </p>
               {scanProgress && (
-                <p className="mt-2 font-mono text-xs tabular-nums text-[#57554F]">
+                <p className="mt-2 font-mono text-xs tabular-nums text-[#9B968C]">
                   {scanProgress.scanned.toLocaleString()} / {scanProgress.total.toLocaleString()}{' '}
                   photos checked
                 </p>
@@ -405,36 +405,36 @@ export function GooglePhotosImportModal({
           )}
 
           {!scanning && !scanResult && (
-            <div className="rounded-xl border border-[#E6E4DD] bg-white p-6 space-y-4">
-              <p className="text-sm leading-relaxed text-[#57554F]">
+            <div className="rounded-xl border border-[#272623] bg-[#151513] p-6 space-y-4">
+              <p className="text-sm leading-relaxed text-[#9B968C]">
                 Unzip your Google Photos export from{' '}
-                <strong className="font-medium text-[#141413]">takeout.google.com</strong>, then
-                select the extracted <code className="font-mono text-xs text-[#141413]">Google Photos</code>{' '}
+                <strong className="font-medium text-[#F3F1EC]">takeout.google.com</strong>, then
+                select the extracted <code className="font-mono text-xs text-[#F3F1EC]">Google Photos</code>{' '}
                 folder above. Everything is parsed locally in your browser—no photos leave your
                 computer until you select the food shots you want to commit.
               </p>
-              <ul className="space-y-2 text-xs text-[#57554F]">
+              <ul className="space-y-2 text-xs text-[#9B968C]">
                 <li className="flex items-start gap-2">
-                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C83E2B]" aria-hidden="true" />
+                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#EB634E]" aria-hidden="true" />
                   <span>
                     Reads Google Takeout{' '}
-                    <code className="font-mono text-[#141413]">.supplemental-metadata.json</code> /{' '}
-                    <code className="font-mono text-[#141413]">.json</code> sidecars and embedded
+                    <code className="font-mono text-[#F3F1EC]">.supplemental-metadata.json</code> /{' '}
+                    <code className="font-mono text-[#F3F1EC]">.json</code> sidecars and embedded
                     JPEG EXIF timestamps &amp; GPS coordinates.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <ImagePlus className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C83E2B]" aria-hidden="true" />
+                  <ImagePlus className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#EB634E]" aria-hidden="true" />
                   <span>
                     Matches against all {restaurants.length} saved visits (Seattle, Paris, Sydney)
                     so you can visually pick only the dish photos before attaching or committing.
                   </span>
                 </li>
               </ul>
-              <p className="border-t border-[#EFECE4] pt-3 text-xs text-[#57554F]">
+              <p className="border-t border-[#242320] pt-3 text-xs text-[#9B968C]">
                 Have a multi-gigabyte Takeout archive? You can also run the included CLI importer on
                 your cloned repo:{' '}
-                <code className="font-mono text-[#141413]">
+                <code className="font-mono text-[#F3F1EC]">
                   node scripts/import-google-photos.mjs ~/Downloads/Takeout
                 </code>
               </p>
@@ -442,12 +442,12 @@ export function GooglePhotosImportModal({
           )}
 
           {!scanning && scanResult && groupedMatches.length === 0 && (
-            <div className="rounded-xl border border-[#E6E4DD] bg-white px-6 py-12 text-center">
-              <p className="font-serif text-xl text-[#141413]">No matching photos found</p>
-              <p className="mt-2 text-sm text-[#57554F]">
-                Try switching Match to <strong>Date or GPS Location</strong>, increasing the radius
-                to <strong>1.5 km</strong>, or selecting the parent year folder that contains both
-                the JPEGs and their <code className="font-mono text-xs">.json</code> sidecars.
+            <div className="rounded-xl border border-[#272623] bg-[#151513] px-6 py-12 text-center">
+              <p className="font-serif text-xl text-[#F3F1EC]">No matching photos found</p>
+              <p className="mt-2 text-sm text-[#9B968C]">
+                Try switching Match to <strong className="text-[#F3F1EC]">Date or GPS Location</strong>, increasing the radius
+                to <strong className="text-[#F3F1EC]">1.5 km</strong>, or selecting the parent year folder that contains both
+                the JPEGs and their <code className="font-mono text-xs text-[#D5D2CA]">.json</code> sidecars.
               </p>
             </div>
           )}
@@ -458,15 +458,15 @@ export function GooglePhotosImportModal({
                 const selectedInGroup = matches.filter((m) => selectedKeys.has(m.matchKey)).length;
                 return (
                   <section key={restaurant.id} className="space-y-3">
-                    <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#E6E4DD] pb-2">
+                    <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#272623] pb-2">
                       <div>
-                        <h3 className="font-serif text-xl font-medium text-[#141413]">
+                        <h3 className="font-serif text-xl font-medium text-[#F3F1EC]">
                           {restaurant.name}
                           {restaurant.michelinStars > 0 && (
-                            <span className="ml-1 text-[#C83E2B]">*</span>
+                            <span className="ml-1 text-[#EB634E]">*</span>
                           )}
                         </h3>
-                        <p className="text-xs text-[#57554F]">
+                        <p className="text-xs text-[#9B968C]">
                           {restaurant.city} ·{' '}
                           <span className="font-mono tabular-nums">
                             {formatVisitDate(restaurant.visitDate)}
@@ -478,14 +478,14 @@ export function GooglePhotosImportModal({
                         <button
                           type="button"
                           onClick={() => toggleGroup(matches, true)}
-                          className="font-medium text-[#141413] hover:text-[#C83E2B] cursor-pointer"
+                          className="font-medium text-[#F3F1EC] hover:text-[#EB634E] cursor-pointer"
                         >
                           Select all
                         </button>
                         <button
                           type="button"
                           onClick={() => toggleGroup(matches, false)}
-                          className="text-[#57554F] hover:text-[#141413] cursor-pointer"
+                          className="text-[#9B968C] hover:text-[#F3F1EC] cursor-pointer"
                         >
                           Clear
                         </button>
@@ -506,14 +506,14 @@ export function GooglePhotosImportModal({
                         return (
                           <div
                             key={match.matchKey}
-                            className={`overflow-hidden rounded-xl border bg-white transition-colors ${
-                              isSelected ? 'border-[#C83E2B] ring-1 ring-[#C83E2B]' : 'border-[#E6E4DD]'
+                            className={`overflow-hidden rounded-xl border bg-[#151513] transition-colors ${
+                              isSelected ? 'border-[#EB634E] ring-1 ring-[#EB634E]' : 'border-[#272623]'
                             }`}
                           >
                             <button
                               type="button"
                               onClick={() => toggleKey(match.matchKey)}
-                              className="relative block aspect-[4/3] w-full overflow-hidden bg-[#F2EFE8] cursor-pointer text-left"
+                              className="relative block aspect-[4/3] w-full overflow-hidden bg-[#1B1A18] cursor-pointer text-left"
                             >
                               {previewUrl && (
                                 <img
@@ -526,8 +526,8 @@ export function GooglePhotosImportModal({
                               <span
                                 className={`absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-md border text-xs transition-colors ${
                                   isSelected
-                                    ? 'border-[#C83E2B] bg-[#C83E2B] text-white'
-                                    : 'border-white/80 bg-[#141413]/55 text-white'
+                                    ? 'border-[#D14935] bg-[#D14935] text-white'
+                                    : 'border-white/75 bg-[#0C0C0B]/60 text-white'
                                 }`}
                               >
                                 {isSelected && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -538,8 +538,8 @@ export function GooglePhotosImportModal({
                               <p
                                 className={`text-[11px] font-medium ${
                                   match.matchReason === 'date_and_location'
-                                    ? 'text-[#1F6A4A]'
-                                    : 'text-[#57554F]'
+                                    ? 'text-[#52C088]'
+                                    : 'text-[#9B968C]'
                                 }`}
                               >
                                 {reasonText}
@@ -556,7 +556,7 @@ export function GooglePhotosImportModal({
                                 }
                                 placeholder="Dish name"
                                 aria-label={`Dish name for ${match.fileName}`}
-                                className="w-full rounded border border-[#E6E4DD] bg-[#FAF9F6] px-2 py-1 text-xs text-[#141413] focus:border-[#141413] focus:bg-white focus:outline-none"
+                                className="w-full rounded border border-[#32302C] bg-[#0C0C0B] px-2 py-1 text-xs text-[#F3F1EC] placeholder:text-[#7D786F] focus:border-[#EB634E] focus:outline-none"
                               />
                             </div>
                           </div>
@@ -571,8 +571,8 @@ export function GooglePhotosImportModal({
         </div>
 
         {/* Sticky Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E6E4DD] bg-white px-6 py-4">
-          <p className="font-mono text-xs tabular-nums text-[#57554F]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#272623] bg-[#151513] px-6 py-4">
+          <p className="font-mono text-xs tabular-nums text-[#9B968C]">
             {selectedKeys.size > 0
               ? `${selectedKeys.size} ${selectedKeys.size === 1 ? 'photo' : 'photos'} selected across ${selectedRestaurantCount} ${
                   selectedRestaurantCount === 1 ? 'restaurant' : 'restaurants'
@@ -585,7 +585,7 @@ export function GooglePhotosImportModal({
               type="button"
               disabled={busy}
               onClick={onClose}
-              className="min-h-[40px] rounded-md border border-[#DCD8CE] bg-white px-4 py-2 text-sm font-medium text-[#141413] hover:bg-[#F2EFE8] cursor-pointer disabled:opacity-40"
+              className="min-h-[40px] rounded-md border border-[#35332E] bg-[#1B1A18] px-4 py-2 text-sm font-medium text-[#F3F1EC] hover:bg-[#262522] cursor-pointer disabled:opacity-40"
             >
               Cancel
             </button>
@@ -593,7 +593,7 @@ export function GooglePhotosImportModal({
               type="button"
               disabled={busy || selectedKeys.size === 0}
               onClick={() => void handleConfirmImport(false)}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-[#141413] bg-white px-4 py-2 text-sm font-medium text-[#141413] whitespace-nowrap transition-colors hover:bg-[#F2EFE8] cursor-pointer disabled:opacity-40"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-[#F3F1EC] bg-[#151513] px-4 py-2 text-sm font-medium text-[#F3F1EC] whitespace-nowrap transition-colors hover:bg-[#262522] cursor-pointer disabled:opacity-40"
             >
               <ImagePlus className="h-4 w-4" aria-hidden="true" />
               {attaching && !githubCommitting
@@ -605,7 +605,7 @@ export function GooglePhotosImportModal({
                 type="button"
                 disabled={busy || selectedKeys.size === 0}
                 onClick={() => void handleConfirmImport(true)}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-[#C83E2B] px-5 py-2 text-sm font-medium text-white whitespace-nowrap transition-colors hover:bg-[#AE3322] cursor-pointer disabled:opacity-40"
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-[#D14935] px-5 py-2 text-sm font-medium text-white whitespace-nowrap transition-colors hover:bg-[#E05A46] cursor-pointer disabled:opacity-40"
               >
                 <GitCommitHorizontal className="h-4 w-4" aria-hidden="true" />
                 {attaching || githubCommitting

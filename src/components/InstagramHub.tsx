@@ -12,6 +12,7 @@ import {
   GitCommitHorizontal,
   KeyRound,
   LogOut,
+  Plus,
   RotateCcw,
   Send,
   Settings2,
@@ -27,6 +28,7 @@ import {
   downloadRestaurantsJson,
   formatVisitDate,
   isGitHubPublishableUrl,
+  resolveSelectedInstagramPhotos,
   serializeRestaurantsJson,
 } from '../lib/storage';
 
@@ -46,6 +48,7 @@ interface InstagramHubProps {
   onDisconnectGitHub: () => void;
   onCommitToGitHub: (commitMessage?: string) => Promise<boolean>;
   onPullFromGitHub: () => Promise<boolean>;
+  onAddRestaurant: () => void;
   onOpenGooglePhotosImport: () => void;
   onToggleQueue: (restaurant: RestaurantEntry, queued: boolean) => void;
   onResetToRepo: () => void;
@@ -68,6 +71,7 @@ export function InstagramHub({
   onDisconnectGitHub,
   onCommitToGitHub,
   onPullFromGitHub,
+  onAddRestaurant,
   onOpenGooglePhotosImport,
   onToggleQueue,
   onResetToRepo,
@@ -132,31 +136,47 @@ export function InstagramHub({
   };
 
   return (
-    <section id="instagram" className="scroll-mt-20 border-t border-[#E6E4DD] py-16 sm:py-20">
+    <section id="tools" className="py-8 sm:py-12">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <p className="text-xs font-medium text-[#57554F]">
-              Static Site · Direct GitHub Commit &amp; Auto-Publish
+            <p className="text-xs font-medium text-[#9B968C]">
+              Tools · Direct GitHub Commit &amp; Instagram Auto-Publish
             </p>
-            <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#141413] [text-wrap:balance]">
+            <h1 className="mt-2 font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#F3F1EC] [text-wrap:balance]">
               Sync to GitHub &amp; @howard.eats.food
-            </h2>
-            <p className="mt-3 text-base leading-relaxed text-[#57554F]">
+            </h1>
+            <p className="mt-3 text-base leading-relaxed text-[#9B968C]">
               Zero server required. Commit new photos and reviews straight to your GitHub
               repository from the browser—uploading images to{' '}
-              <code className="font-mono text-sm text-[#141413]">public/photos/</code>, updating{' '}
-              <code className="font-mono text-sm text-[#141413]">src/data/restaurants.json</code>,
+              <code className="font-mono text-sm text-[#F3F1EC]">public/photos/</code>, updating{' '}
+              <code className="font-mono text-sm text-[#F3F1EC]">src/data/restaurants.json</code>,
               and triggering GitHub Actions to publish queued posts to{' '}
-              <span className="font-medium text-[#141413]">@howard.eats.food</span>.
+              <a
+                href="https://www.instagram.com/howard.eats.food/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[#F3F1EC] underline decoration-[#3D3B36] underline-offset-4 transition-colors hover:text-[#EB634E] hover:decoration-[#EB634E]"
+              >
+                @howard.eats.food
+              </a>
+              .
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               type="button"
+              onClick={onAddRestaurant}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-[#D14935] px-4 py-2 text-sm font-medium text-white whitespace-nowrap transition-colors hover:bg-[#E05A46] cursor-pointer"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Add Restaurant
+            </button>
+            <button
+              type="button"
               onClick={onOpenGooglePhotosImport}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-[#141413] px-4 py-2 text-sm font-medium text-[#FAF9F6] whitespace-nowrap transition-colors hover:bg-[#C83E2B] cursor-pointer"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-[#F3F1EC] px-4 py-2 text-sm font-medium text-[#0C0C0B] whitespace-nowrap transition-colors hover:bg-[#D14935] hover:text-white cursor-pointer"
             >
               <FolderOpen className="h-4 w-4" aria-hidden="true" />
               Import Google Photos
@@ -164,7 +184,7 @@ export function InstagramHub({
             <button
               type="button"
               onClick={() => downloadRestaurantsJson(restaurants)}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-md border border-[#DCD8CE] bg-white px-4 py-2 text-sm font-medium text-[#141413] whitespace-nowrap transition-colors hover:bg-[#F2EFE8] cursor-pointer"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-md border border-[#35332E] bg-[#151513] px-4 py-2 text-sm font-medium text-[#F3F1EC] whitespace-nowrap transition-colors hover:bg-[#22211E] cursor-pointer"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               Export JSON
@@ -172,11 +192,11 @@ export function InstagramHub({
             <button
               type="button"
               onClick={handleCopyJson}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-md border border-[#DCD8CE] bg-white px-4 py-2 text-sm font-medium text-[#141413] whitespace-nowrap transition-colors hover:bg-[#F2EFE8] cursor-pointer"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-md border border-[#35332E] bg-[#151513] px-4 py-2 text-sm font-medium text-[#F3F1EC] whitespace-nowrap transition-colors hover:bg-[#22211E] cursor-pointer"
             >
               {copiedJson ? (
                 <>
-                  <Check className="h-4 w-4 text-[#1F6A4A]" aria-hidden="true" />
+                  <Check className="h-4 w-4 text-[#52C088]" aria-hidden="true" />
                   Copied JSON
                 </>
               ) : (
@@ -193,11 +213,11 @@ export function InstagramHub({
           {/* Left column: Direct GitHub Commit + Actions Guide + Caption Defaults */}
           <div className="space-y-6 lg:col-span-7">
             {/* Direct GitHub Commit Card */}
-            <div className="rounded-xl border border-[#E6E4DD] bg-white p-6">
+            <div className="rounded-xl border border-[#272623] bg-[#151513] p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <GitCommitHorizontal className="h-4 w-4 text-[#C83E2B]" aria-hidden="true" />
-                  <h3 className="font-serif text-xl font-medium text-[#141413]">
+                  <GitCommitHorizontal className="h-4 w-4 text-[#EB634E]" aria-hidden="true" />
+                  <h3 className="font-serif text-xl font-medium text-[#F3F1EC]">
                     Commit Directly to GitHub
                   </h3>
                 </div>
@@ -205,7 +225,7 @@ export function InstagramHub({
                   <button
                     type="button"
                     onClick={onDisconnectGitHub}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#57554F] hover:text-[#141413] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9B968C] hover:text-[#F3F1EC] cursor-pointer"
                   >
                     <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                     Forget Token
@@ -215,10 +235,10 @@ export function InstagramHub({
 
               {!githubConnected ? (
                 <form onSubmit={handleConnectSubmit} className="mt-4 space-y-4">
-                  <p className="text-xs leading-relaxed text-[#57554F]">
+                  <p className="text-xs leading-relaxed text-[#9B968C]">
                     Connect your repository with a fine-grained GitHub Personal Access Token scoped
-                    only to this repo (<strong className="font-medium text-[#141413]">Contents: Read and write</strong>).
-                    The token is saved in this browser’s <code className="font-mono">localStorage</code> for
+                    only to this repo (<strong className="font-medium text-[#F3F1EC]">Contents: Read and write</strong>).
+                    The token is saved in this browser’s <code className="font-mono text-[#D5D2CA]">localStorage</code> for
                     future publishes—never committed to GitHub or included in exported JSON.
                   </p>
 
@@ -226,7 +246,7 @@ export function InstagramHub({
                     <div>
                       <label
                         htmlFor="gh-owner"
-                        className="block text-xs font-medium text-[#141413]"
+                        className="block text-xs font-medium text-[#F3F1EC]"
                       >
                         GitHub Owner
                       </label>
@@ -238,12 +258,12 @@ export function InstagramHub({
                         onChange={(e) =>
                           onUpdateGitHubConfig({ ...githubConfig, owner: e.target.value })
                         }
-                        placeholder="howardqchung"
-                        className="mt-1 w-full rounded-md border border-[#DCD8CE] bg-[#FAF9F6] px-3 py-2 font-mono text-xs text-[#141413] focus:border-[#141413] focus:bg-white focus:outline-none"
+                        placeholder="howardchung"
+                        className="mt-1 w-full rounded-md border border-[#32302C] bg-[#0F0F0D] px-3 py-2 font-mono text-xs text-[#F3F1EC] placeholder:text-[#7D786F] focus:border-[#EB634E] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label htmlFor="gh-repo" className="block text-xs font-medium text-[#141413]">
+                      <label htmlFor="gh-repo" className="block text-xs font-medium text-[#F3F1EC]">
                         Repository
                       </label>
                       <input
@@ -255,13 +275,13 @@ export function InstagramHub({
                           onUpdateGitHubConfig({ ...githubConfig, repo: e.target.value })
                         }
                         placeholder="howard-eats-food"
-                        className="mt-1 w-full rounded-md border border-[#DCD8CE] bg-[#FAF9F6] px-3 py-2 font-mono text-xs text-[#141413] focus:border-[#141413] focus:bg-white focus:outline-none"
+                        className="mt-1 w-full rounded-md border border-[#32302C] bg-[#0F0F0D] px-3 py-2 font-mono text-xs text-[#F3F1EC] placeholder:text-[#7D786F] focus:border-[#EB634E] focus:outline-none"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="gh-branch"
-                        className="block text-xs font-medium text-[#141413]"
+                        className="block text-xs font-medium text-[#F3F1EC]"
                       >
                         Branch
                       </label>
@@ -274,14 +294,14 @@ export function InstagramHub({
                           onUpdateGitHubConfig({ ...githubConfig, branch: e.target.value })
                         }
                         placeholder="main"
-                        className="mt-1 w-full rounded-md border border-[#DCD8CE] bg-[#FAF9F6] px-3 py-2 font-mono text-xs text-[#141413] focus:border-[#141413] focus:bg-white focus:outline-none"
+                        className="mt-1 w-full rounded-md border border-[#32302C] bg-[#0F0F0D] px-3 py-2 font-mono text-xs text-[#F3F1EC] placeholder:text-[#7D786F] focus:border-[#EB634E] focus:outline-none"
                       />
                     </div>
                   </div>
 
                   <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end">
                     <div className="flex-1">
-                      <label htmlFor="gh-pat" className="block text-xs font-medium text-[#141413]">
+                      <label htmlFor="gh-pat" className="block text-xs font-medium text-[#F3F1EC]">
                         Fine-Grained Personal Access Token (Saved in Browser)
                       </label>
                       <input
@@ -297,13 +317,13 @@ export function InstagramHub({
                             ? 'Saved token in browser (leave blank to reuse)'
                             : 'github_pat_...'
                         }
-                        className="mt-1 w-full rounded-md border border-[#DCD8CE] bg-[#FAF9F6] px-3 py-2 font-mono text-xs text-[#141413] focus:border-[#141413] focus:bg-white focus:outline-none"
+                        className="mt-1 w-full rounded-md border border-[#32302C] bg-[#0F0F0D] px-3 py-2 font-mono text-xs text-[#F3F1EC] placeholder:text-[#7D786F] focus:border-[#EB634E] focus:outline-none"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={githubBusy !== 'idle'}
-                      className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-md bg-[#141413] px-4 py-2 text-xs font-medium text-[#FAF9F6] whitespace-nowrap transition-colors hover:bg-[#C83E2B] cursor-pointer disabled:opacity-50"
+                      className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-md bg-[#F3F1EC] px-4 py-2 text-xs font-medium text-[#0C0C0B] whitespace-nowrap transition-colors hover:bg-[#D14935] hover:text-white cursor-pointer disabled:opacity-50"
                     >
                       <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
                       {githubBusy === 'verifying' ? 'Verifying...' : 'Connect Repo'}
@@ -312,14 +332,14 @@ export function InstagramHub({
                 </form>
               ) : (
                 <div className="mt-4 space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E6E4DD] bg-[#FAF9F6] px-3.5 py-2.5 text-xs">
-                    <span className="inline-flex items-center gap-2 font-medium text-[#141413]">
-                      <CheckCircle2 className="h-4 w-4 text-[#1F6A4A]" aria-hidden="true" />
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#272623] bg-[#0F0F0D] px-3.5 py-2.5 text-xs">
+                    <span className="inline-flex items-center gap-2 font-medium text-[#F3F1EC]">
+                      <CheckCircle2 className="h-4 w-4 text-[#52C088]" aria-hidden="true" />
                       Connected to{' '}
                       <code className="font-mono">{githubRepoInfo?.fullName}</code>
-                      <span className="text-[#57554F]">({githubConfig.branch})</span>
+                      <span className="text-[#9B968C]">({githubConfig.branch})</span>
                     </span>
-                    <span className="font-mono tabular-nums text-[#57554F]">
+                    <span className="font-mono tabular-nums text-[#9B968C]">
                       {pendingInlinePhotoCount} new{' '}
                       {pendingInlinePhotoCount === 1 ? 'photo' : 'photos'} ·{' '}
                       {queuedRestaurants.length} IG queued
@@ -329,7 +349,7 @@ export function InstagramHub({
                   <div>
                     <label
                       htmlFor="gh-commit-msg"
-                      className="block text-xs font-medium text-[#141413]"
+                      className="block text-xs font-medium text-[#F3F1EC]"
                     >
                       Commit Message (Optional)
                     </label>
@@ -339,7 +359,7 @@ export function InstagramHub({
                       value={commitMessage}
                       onChange={(e) => setCommitMessage(e.target.value)}
                       placeholder="Add photos and review notes"
-                      className="mt-1 w-full rounded-md border border-[#DCD8CE] bg-[#FAF9F6] px-3 py-2 text-sm text-[#141413] focus:border-[#141413] focus:bg-white focus:outline-none"
+                      className="mt-1 w-full rounded-md border border-[#32302C] bg-[#0F0F0D] px-3 py-2 text-sm text-[#F3F1EC] placeholder:text-[#7D786F] focus:border-[#EB634E] focus:outline-none"
                     />
                   </div>
 
@@ -348,7 +368,7 @@ export function InstagramHub({
                       type="button"
                       onClick={() => void handleCommitClick()}
                       disabled={githubBusy !== 'idle'}
-                      className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-[#C83E2B] px-5 py-2 text-sm font-medium text-white whitespace-nowrap transition-colors hover:bg-[#AE3322] cursor-pointer disabled:opacity-50"
+                      className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-[#D14935] px-5 py-2 text-sm font-medium text-white whitespace-nowrap transition-colors hover:bg-[#E05A46] cursor-pointer disabled:opacity-50"
                     >
                       <GitCommitHorizontal className="h-4 w-4" aria-hidden="true" />
                       {githubBusy === 'committing'
@@ -364,7 +384,7 @@ export function InstagramHub({
                       type="button"
                       onClick={() => void handlePullClick()}
                       disabled={githubBusy !== 'idle'}
-                      className="inline-flex min-h-[42px] items-center gap-2 rounded-md border border-[#DCD8CE] bg-white px-4 py-2 text-sm font-medium text-[#141413] whitespace-nowrap transition-colors hover:bg-[#F2EFE8] cursor-pointer disabled:opacity-50"
+                      className="inline-flex min-h-[42px] items-center gap-2 rounded-md border border-[#35332E] bg-[#1B1A18] px-4 py-2 text-sm font-medium text-[#F3F1EC] whitespace-nowrap transition-colors hover:bg-[#262522] cursor-pointer disabled:opacity-50"
                     >
                       <CloudDownload className="h-4 w-4" aria-hidden="true" />
                       {githubBusy === 'pulling'
@@ -375,10 +395,10 @@ export function InstagramHub({
                     </button>
                   </div>
 
-                  <p className="text-xs text-[#57554F]">
+                  <p className="text-xs text-[#9B968C]">
                     Uploads all new browser photos to{' '}
-                    <code className="font-mono text-[#141413]">public/photos/</code> and updates{' '}
-                    <code className="font-mono text-[#141413]">src/data/restaurants.json</code> in a
+                    <code className="font-mono text-[#F3F1EC]">public/photos/</code> and updates{' '}
+                    <code className="font-mono text-[#F3F1EC]">src/data/restaurants.json</code> in a
                     single atomic commit.
                   </p>
                 </div>
@@ -387,14 +407,14 @@ export function InstagramHub({
               {githubError && (
                 <p
                   role="alert"
-                  className="mt-4 rounded-md border border-[#E5B8B0] bg-[#FDF5F3] px-3.5 py-2.5 text-xs text-[#8F281A]"
+                  className="mt-4 rounded-md border border-[#5A2922] bg-[#261311] px-3.5 py-2.5 text-xs text-[#F59A8E]"
                 >
                   {githubError}
                 </p>
               )}
 
               {lastGitHubCommit && (
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#CBE3D6] bg-[#F4FAF6] px-3.5 py-2.5 text-xs text-[#1F6A4A]">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#224735] bg-[#10241A] px-3.5 py-2.5 text-xs text-[#6EE0A5]">
                   <span className="inline-flex items-center gap-1.5 font-medium">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     Committed{' '}
@@ -410,7 +430,7 @@ export function InstagramHub({
                     href={lastGitHubCommit.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-[#1F6A4A] hover:underline whitespace-nowrap"
+                    className="inline-flex items-center gap-1 font-medium text-[#6EE0A5] hover:underline whitespace-nowrap"
                   >
                     View Commit
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -420,62 +440,69 @@ export function InstagramHub({
             </div>
 
             {/* GitHub Actions Setup Reference */}
-            <div className="rounded-xl border border-[#E6E4DD] bg-white p-6">
+            <div className="rounded-xl border border-[#272623] bg-[#151513] p-6">
               <div className="flex items-center gap-2.5">
-                <GitBranch className="h-4 w-4 text-[#C83E2B]" aria-hidden="true" />
-                <h3 className="font-serif text-xl font-medium text-[#141413]">
+                <GitBranch className="h-4 w-4 text-[#EB634E]" aria-hidden="true" />
+                <h3 className="font-serif text-xl font-medium text-[#F3F1EC]">
                   How GitHub Actions Auto-Publish Works
                 </h3>
               </div>
 
-              <ol className="mt-5 space-y-4 text-sm text-[#57554F]">
+              <ol className="mt-5 space-y-4 text-sm text-[#9B968C]">
                 <li className="flex gap-3">
-                  <span className="font-mono text-xs font-medium tabular-nums text-[#141413] pt-0.5">
+                  <span className="font-mono text-xs font-medium tabular-nums text-[#F3F1EC] pt-0.5">
                     01.
                   </span>
                   <span>
                     Save your{' '}
-                    <strong className="font-medium text-[#141413]">Instagram Access Token</strong>{' '}
+                    <strong className="font-medium text-[#F3F1EC]">Instagram Access Token</strong>{' '}
                     as a GitHub Actions secret named{' '}
-                    <code className="rounded bg-[#FAF9F6] px-1.5 py-0.5 font-mono text-xs text-[#141413]">
+                    <code className="rounded bg-[#0F0F0D] px-1.5 py-0.5 font-mono text-xs text-[#F3F1EC]">
                       INSTAGRAM_ACCESS_TOKEN
                     </code>
                     .
                   </span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="font-mono text-xs font-medium tabular-nums text-[#141413] pt-0.5">
+                  <span className="font-mono text-xs font-medium tabular-nums text-[#F3F1EC] pt-0.5">
                     02.
                   </span>
                   <span>
                     Upload dish photos and write your review right in this UI, optionally queue the
                     visit for Instagram, and click{' '}
-                    <strong className="font-medium text-[#141413]">Commit to GitHub</strong>.
+                    <strong className="font-medium text-[#F3F1EC]">Commit to GitHub</strong>.
                   </span>
                 </li>
                 <li className="flex gap-3">
-                  <span className="font-mono text-xs font-medium tabular-nums text-[#141413] pt-0.5">
+                  <span className="font-mono text-xs font-medium tabular-nums text-[#F3F1EC] pt-0.5">
                     03.
                   </span>
                   <span>
                     The commit deploys your updated static site to GitHub Pages and publishes any
                     queued posts to{' '}
-                    <span className="font-medium text-[#141413]">@howard.eats.food</span>, then
-                    commits the live Instagram permalink back to the repo.
+                    <a
+                      href="https://www.instagram.com/howard.eats.food/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-[#F3F1EC] hover:text-[#EB634E]"
+                    >
+                      @howard.eats.food
+                    </a>
+                    , then commits the live Instagram permalink back to the repo.
                   </span>
                 </li>
               </ol>
 
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#EFECE4] pt-4 text-xs text-[#57554F]">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#242320] pt-4 text-xs text-[#9B968C]">
                 <span>
                   Workflow:{' '}
-                  <code className="font-mono text-[#141413]">publish-instagram.yml</code>
+                  <code className="font-mono text-[#F3F1EC]">publish-instagram.yml</code>
                 </span>
                 {!confirmReset ? (
                   <button
                     type="button"
                     onClick={() => setConfirmReset(true)}
-                    className="inline-flex items-center gap-1.5 font-medium text-[#57554F] hover:text-[#141413] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 font-medium text-[#9B968C] hover:text-[#F3F1EC] cursor-pointer"
                   >
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                     Reload bundled JSON
@@ -489,14 +516,14 @@ export function InstagramHub({
                         onResetToRepo();
                         setConfirmReset(false);
                       }}
-                      className="rounded bg-[#141413] px-2.5 py-1 font-medium text-white cursor-pointer"
+                      className="rounded bg-[#F3F1EC] px-2.5 py-1 font-medium text-[#0C0C0B] cursor-pointer"
                     >
                       Reload
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmReset(false)}
-                      className="rounded border border-[#DCD8CE] px-2.5 py-1 text-[#141413] cursor-pointer"
+                      className="rounded border border-[#35332E] px-2.5 py-1 text-[#F3F1EC] cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -506,10 +533,10 @@ export function InstagramHub({
             </div>
 
             {/* Caption Defaults */}
-            <div className="rounded-xl border border-[#E6E4DD] bg-white p-6">
+            <div className="rounded-xl border border-[#272623] bg-[#151513] p-6">
               <div className="flex items-center gap-2">
-                <Settings2 className="h-4 w-4 text-[#57554F]" aria-hidden="true" />
-                <h3 className="font-serif text-lg font-medium text-[#141413]">
+                <Settings2 className="h-4 w-4 text-[#9B968C]" aria-hidden="true" />
+                <h3 className="font-serif text-lg font-medium text-[#F3F1EC]">
                   Caption &amp; Queue Defaults
                 </h3>
               </div>
@@ -517,11 +544,11 @@ export function InstagramHub({
               <div className="mt-5 space-y-4">
                 <label className="flex items-start justify-between gap-4 cursor-pointer">
                   <div>
-                    <span className="block text-sm font-medium text-[#141413]">
+                    <span className="block text-sm font-medium text-[#F3F1EC]">
                       Auto-queue new visits with public photo URLs
                     </span>
-                    <span className="block text-xs text-[#57554F]">
-                      Pre-checks <code className="font-mono">publishToInstagram: true</code> when
+                    <span className="block text-xs text-[#9B968C]">
+                      Pre-checks <code className="font-mono text-[#D5D2CA]">publishToInstagram: true</code> when
                       adding a new restaurant.
                     </span>
                   </div>
@@ -534,12 +561,12 @@ export function InstagramHub({
                         autoPublishOnSave: e.target.checked,
                       })
                     }
-                    className="mt-1 h-4 w-4 accent-[#C83E2B] cursor-pointer"
+                    className="mt-1 h-4 w-4 accent-[#D14935] cursor-pointer"
                   />
                 </label>
 
-                <div className="grid grid-cols-1 gap-4 border-t border-[#EFECE4] pt-4 sm:grid-cols-2">
-                  <label className="flex items-center gap-2.5 text-sm text-[#141413] cursor-pointer">
+                <div className="grid grid-cols-1 gap-4 border-t border-[#242320] pt-4 sm:grid-cols-2">
+                  <label className="flex items-center gap-2.5 text-sm text-[#F3F1EC] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={settings.includeRatingInCaption}
@@ -549,11 +576,11 @@ export function InstagramHub({
                           includeRatingInCaption: e.target.checked,
                         })
                       }
-                      className="h-4 w-4 accent-[#C83E2B] cursor-pointer"
+                      className="h-4 w-4 accent-[#D14935] cursor-pointer"
                     />
                     Include rating in caption
                   </label>
-                  <label className="flex items-center gap-2.5 text-sm text-[#141413] cursor-pointer">
+                  <label className="flex items-center gap-2.5 text-sm text-[#F3F1EC] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={settings.includeDateInCaption}
@@ -563,16 +590,16 @@ export function InstagramHub({
                           includeDateInCaption: e.target.checked,
                         })
                       }
-                      className="h-4 w-4 accent-[#C83E2B] cursor-pointer"
+                      className="h-4 w-4 accent-[#D14935] cursor-pointer"
                     />
                     Include visit date in caption
                   </label>
                 </div>
 
-                <div className="border-t border-[#EFECE4] pt-4">
+                <div className="border-t border-[#242320] pt-4">
                   <label
                     htmlFor="default-hashtags"
-                    className="block text-xs font-medium text-[#141413]"
+                    className="block text-xs font-medium text-[#F3F1EC]"
                   >
                     Default Hashtags
                   </label>
@@ -587,7 +614,7 @@ export function InstagramHub({
                       })
                     }
                     placeholder="#howardeatsfood #finedining #seattlefood"
-                    className="mt-1.5 w-full rounded-md border border-[#DCD8CE] bg-[#FAF9F6] px-3 py-2 text-sm text-[#141413] focus:border-[#141413] focus:bg-white focus:outline-none"
+                    className="mt-1.5 w-full rounded-md border border-[#32302C] bg-[#0F0F0D] px-3 py-2 text-sm text-[#F3F1EC] placeholder:text-[#7D786F] focus:border-[#EB634E] focus:outline-none"
                   />
                 </div>
               </div>
@@ -596,30 +623,31 @@ export function InstagramHub({
 
           {/* Right column: Queued for next push & Published Log */}
           <div className="space-y-6 lg:col-span-5">
-            <div className="rounded-xl border border-[#E6E4DD] bg-white p-6">
+            <div className="rounded-xl border border-[#272623] bg-[#151513] p-6">
               <div className="flex items-baseline justify-between">
-                <h3 className="font-serif text-lg font-medium text-[#141413]">
+                <h3 className="font-serif text-lg font-medium text-[#F3F1EC]">
                   Queued for Next Git Push
                 </h3>
-                <span className="font-mono text-xs tabular-nums text-[#C83E2B] font-medium">
+                <span className="font-mono text-xs tabular-nums text-[#EB634E] font-medium">
                   {queuedRestaurants.length} queued
                 </span>
               </div>
-              <p className="mt-1 text-xs text-[#57554F]">
-                Entries marked <code className="font-mono">publishToInstagram: true</code> will post
+              <p className="mt-1 text-xs text-[#9B968C]">
+                Entries marked <code className="font-mono text-[#D5D2CA]">publishToInstagram: true</code> will post
                 to @howard.eats.food when pushed to GitHub.
               </p>
 
               {queuedRestaurants.length === 0 ? (
-                <p className="mt-4 border-t border-[#EFECE4] pt-4 text-sm text-[#57554F]">
+                <p className="mt-4 border-t border-[#242320] pt-4 text-sm text-[#9B968C]">
                   No restaurants queued right now. Open any restaurant’s{' '}
-                  <strong className="font-medium text-[#141413]">Publish to IG</strong> tab or pick
+                  <strong className="font-medium text-[#F3F1EC]">Publish to IG</strong> tab or pick
                   one below.
                 </p>
               ) : (
-                <ul className="mt-4 divide-y divide-[#EFECE4] border-t border-[#EFECE4]">
+                <ul className="mt-4 divide-y divide-[#242320] border-t border-[#242320]">
                   {queuedRestaurants.map((restaurant) => {
-                    const hasLocalOnly = restaurant.photos.some(
+                    const selectedPhotos = resolveSelectedInstagramPhotos(restaurant);
+                    const hasLocalOnly = selectedPhotos.some(
                       (p) => !isGitHubPublishableUrl(p.url),
                     );
                     return (
@@ -628,16 +656,18 @@ export function InstagramHub({
                         className="flex items-center justify-between gap-3 py-3"
                       >
                         <div className="min-w-0">
-                          <p className="flex items-center gap-1.5 truncate text-sm font-medium text-[#141413]">
+                          <p className="flex items-center gap-1.5 truncate text-sm font-medium text-[#F3F1EC]">
                             <Clock
-                              className="h-3.5 w-3.5 shrink-0 text-[#C83E2B]"
+                              className="h-3.5 w-3.5 shrink-0 text-[#EB634E]"
                               aria-hidden="true"
                             />
                             <span className="truncate">{restaurant.name}</span>
                           </p>
-                          <p className="text-xs text-[#57554F]">
-                            {restaurant.photos.length}{' '}
-                            {restaurant.photos.length === 1 ? 'photo' : 'photos'}
+                          <p className="text-xs text-[#9B968C]">
+                            {selectedPhotos.length}{' '}
+                            {selectedPhotos.length === 1 ? 'photo' : 'photos'} selected
+                            {restaurant.photos.length > selectedPhotos.length &&
+                              ` (of ${restaurant.photos.length})`}
                             {hasLocalOnly && ' · Uploads to public/photos/ on commit'}
                           </p>
                         </div>
@@ -645,14 +675,14 @@ export function InstagramHub({
                           <button
                             type="button"
                             onClick={() => onOpenRestaurantForPublish(restaurant)}
-                            className="text-xs font-medium text-[#141413] hover:text-[#C83E2B] cursor-pointer"
+                            className="text-xs font-medium text-[#F3F1EC] hover:text-[#EB634E] cursor-pointer"
                           >
                             Edit
                           </button>
                           <button
                             type="button"
                             onClick={() => onToggleQueue(restaurant, false)}
-                            className="rounded-md border border-[#DCD8CE] px-2.5 py-1 text-xs text-[#57554F] hover:text-[#141413] cursor-pointer"
+                            className="rounded-md border border-[#35332E] px-2.5 py-1 text-xs text-[#9B968C] hover:text-[#F3F1EC] cursor-pointer"
                           >
                             Unqueue
                           </button>
@@ -664,24 +694,24 @@ export function InstagramHub({
               )}
 
               {readyToQueue.length > 0 && (
-                <div className="mt-5 border-t border-[#EFECE4] pt-4">
-                  <p className="text-xs font-medium text-[#57554F]">
+                <div className="mt-5 border-t border-[#242320] pt-4">
+                  <p className="text-xs font-medium text-[#9B968C]">
                     Photographed &amp; Unpublished
                   </p>
-                  <ul className="mt-2 divide-y divide-[#EFECE4]">
+                  <ul className="mt-2 divide-y divide-[#242320]">
                     {readyToQueue.slice(0, 5).map((restaurant) => (
                       <li
                         key={restaurant.id}
                         className="flex items-center justify-between gap-3 py-2.5"
                       >
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-[#141413]">
+                          <p className="truncate text-sm font-medium text-[#F3F1EC]">
                             {restaurant.name}
                             {restaurant.michelinStars > 0 && (
-                              <span className="ml-1 text-[#C83E2B]">*</span>
+                              <span className="ml-1 text-[#EB634E]">*</span>
                             )}
                           </p>
-                          <p className="text-xs text-[#57554F]">
+                          <p className="text-xs text-[#9B968C]">
                             {restaurant.city} ·{' '}
                             <span className="font-mono tabular-nums">
                               {restaurant.photos.length}{' '}
@@ -692,7 +722,7 @@ export function InstagramHub({
                         <button
                           type="button"
                           onClick={() => onOpenRestaurantForPublish(restaurant)}
-                          className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-md border border-[#DCD8CE] bg-white px-3 py-1 text-xs font-medium text-[#141413] whitespace-nowrap transition-colors hover:border-[#141413] hover:bg-[#FAF9F6] cursor-pointer"
+                          className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-md border border-[#35332E] bg-[#1B1A18] px-3 py-1 text-xs font-medium text-[#F3F1EC] whitespace-nowrap transition-colors hover:border-[#F3F1EC] hover:bg-[#262522] cursor-pointer"
                         >
                           <Send className="h-3.5 w-3.5" aria-hidden="true" />
                           Prepare Post
@@ -704,38 +734,38 @@ export function InstagramHub({
               )}
             </div>
 
-            <div className="rounded-xl border border-[#E6E4DD] bg-white p-6">
+            <div className="rounded-xl border border-[#272623] bg-[#151513] p-6">
               <div className="flex items-baseline justify-between">
-                <h3 className="font-serif text-lg font-medium text-[#141413]">
+                <h3 className="font-serif text-lg font-medium text-[#F3F1EC]">
                   Published Log
                 </h3>
-                <span className="font-mono text-xs tabular-nums text-[#57554F]">
+                <span className="font-mono text-xs tabular-nums text-[#9B968C]">
                   {publishedPosts.length} live
                 </span>
               </div>
 
               {publishedPosts.length === 0 ? (
-                <p className="mt-4 border-t border-[#EFECE4] pt-4 text-sm text-[#57554F]">
+                <p className="mt-4 border-t border-[#242320] pt-4 text-sm text-[#9B968C]">
                   Once GitHub Actions publishes a queued restaurant, the live Instagram permalink is
-                  committed back to <code className="font-mono text-xs">restaurants.json</code> and
+                  committed back to <code className="font-mono text-xs text-[#D5D2CA]">restaurants.json</code> and
                   appears here.
                 </p>
               ) : (
-                <ul className="mt-4 divide-y divide-[#EFECE4] border-t border-[#EFECE4]">
+                <ul className="mt-4 divide-y divide-[#242320] border-t border-[#242320]">
                   {publishedPosts.map(({ restaurant, post }) => (
                     <li
                       key={post.mediaId}
                       className="flex items-center justify-between gap-3 py-3"
                     >
                       <div className="min-w-0">
-                        <p className="flex items-center gap-1.5 truncate text-sm font-medium text-[#141413]">
+                        <p className="flex items-center gap-1.5 truncate text-sm font-medium text-[#F3F1EC]">
                           <CheckCircle2
-                            className="h-3.5 w-3.5 shrink-0 text-[#1F6A4A]"
+                            className="h-3.5 w-3.5 shrink-0 text-[#52C088]"
                             aria-hidden="true"
                           />
                           <span className="truncate">{restaurant.name}</span>
                         </p>
-                        <p className="text-xs text-[#57554F]">
+                        <p className="text-xs text-[#9B968C]">
                           @{post.username} ·{' '}
                           {post.mediaType === 'CAROUSEL'
                             ? `${post.photoCount} photos`
@@ -750,7 +780,7 @@ export function InstagramHub({
                         href={post.permalink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#C83E2B] hover:underline whitespace-nowrap"
+                        className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#EB634E] hover:underline whitespace-nowrap"
                       >
                         View
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

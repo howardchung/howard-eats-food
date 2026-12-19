@@ -1,6 +1,6 @@
 import { renderToString } from 'react-dom/server';
 import App from './App';
-import { INITIAL_RESTAURANTS, formatVisitDate } from './lib/storage';
+import { INITIAL_RESTAURANTS, formatCuisine, formatVisitDate } from './lib/storage';
 
 export interface PrerenderRoute {
   url: string;
@@ -23,6 +23,14 @@ export function getPrerenderRoutes(): PrerenderRoute[] {
         'Personal restaurant journal, food photography archive, and Instagram creator publishing studio for @howard.eats.food.',
       ogType: 'website',
     },
+    {
+      url: '/tools',
+      outputPath: 'tools/index.html',
+      title: 'Tools — Howard Eats Food',
+      description:
+        'GitHub sync, Google Photos Takeout importer, and @howard.eats.food Instagram publishing studio.',
+      ogType: 'website',
+    },
   ];
 
   for (const restaurant of INITIAL_RESTAURANTS) {
@@ -35,9 +43,10 @@ export function getPrerenderRoutes(): PrerenderRoute[] {
       restaurant.rating !== null ? ` · Rated ${restaurant.rating.toFixed(1)}/10` : '';
     const datePart = formatVisitDate(restaurant.visitDate);
     const snippet = (restaurant.summary || restaurant.review || '').trim();
+    const cuisineLabel = formatCuisine(restaurant);
     const description = snippet
-      ? `${snippet} — ${restaurant.cuisine} in ${restaurant.city} (${datePart}${ratingPart}).`
-      : `${restaurant.name}${stars} in ${restaurant.city} — ${restaurant.cuisine} (${datePart}${ratingPart}).`;
+      ? `${snippet} — ${cuisineLabel} in ${restaurant.city} (${datePart}${ratingPart}).`
+      : `${restaurant.name}${stars} in ${restaurant.city} — ${cuisineLabel} (${datePart}${ratingPart}).`;
 
     const httpsPhoto = restaurant.photos.find((p) => p.url.startsWith('https://'));
 

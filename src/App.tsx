@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Instagram, Plus, Search } from 'lucide-react';
+import { ArrowLeft, Search } from 'lucide-react';
 import type { AutoPublishSettings, RestaurantEntry, RestaurantPhoto } from './types/restaurant';
 import {
   DEFAULT_AUTO_PUBLISH_SETTINGS,
@@ -29,10 +29,10 @@ import {
 import { AddRestaurantModal } from './components/AddRestaurantModal';
 import { GooglePhotosImportModal } from './components/GooglePhotosImportModal';
 
-type SortMode = 'newest' | 'rating' | 'name';
+type SortMode = 'newest' | 'rating' | 'cuisine' | 'name';
 
 interface ParsedRoute {
-  view: 'home' | 'restaurant';
+  view: 'home' | 'restaurant' | 'tools';
   restaurantId: string | null;
   tab: RestaurantPageTab;
 }
@@ -48,6 +48,10 @@ function parseRouteUrl(rawUrl?: string): ParsedRoute {
   } else if (typeof window !== 'undefined') {
     pathname = window.location.pathname.replace(/\/+$/, '') || '/';
     search = window.location.search;
+  }
+
+  if (pathname === '/tools') {
+    return { view: 'tools', restaurantId: null, tab: 'journal' };
   }
 
   const match = /^\/restaurants\/([^/]+)$/.exec(pathname);
@@ -75,6 +79,7 @@ export default function App({ initialUrl }: AppProps = {}) {
   const [route, setRoute] = useState<ParsedRoute>(() => parseRouteUrl(initialUrl));
 
   const [cityFilter, setCityFilter] = useState<string>('All');
+  const [cuisineFilter, setCuisineFilter] = useState<string>('All');
   const [sortMode, setSortMode] = useState<SortMode>('newest');
   const [searchQuery, setSearchQuery] = useState('');
   const [addModalOpen, setAddModalOpen] = useState(false);
@@ -164,6 +169,8 @@ export default function App({ initialUrl }: AppProps = {}) {
           ? ` (${'*'.repeat(activeRestaurant.michelinStars)})`
           : '';
       document.title = `${activeRestaurant.name}${stars} — Howard Eats Food`;
+    } else if (route.view === 'tools') {
+      document.title = 'Tools — Howard Eats Food';
     } else {
       document.title = 'Howard Eats Food — Culinary Journal & Archive';
     }
@@ -182,6 +189,12 @@ export default function App({ initialUrl }: AppProps = {}) {
     } else {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+  }, []);
+
+  const navigateToTools = useCallback(() => {
+    window.history.pushState({}, '', '/tools');
+    setRoute({ view: 'tools', restaurantId: null, tab: 'journal' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
   const navigateToRestaurant = useCallback(
@@ -208,15 +221,32 @@ export default function App({ initialUrl }: AppProps = {}) {
     ];
   }, [restaurants]);
 
+  const cuisines = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const r of restaurants) {
+      const label = r.cuisine.trim();
+      if (!label) continue;
+      counts.set(label, (counts.get(label) || 0) + 1);
+    }
+    return [
+      'All',
+      ...Array.from(counts.entries())
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([cuisine]) => cuisine),
+    ];
+  }, [restaurants]);
+
   const filteredRestaurants = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const list = restaurants.filter((r) => {
       if (cityFilter !== 'All' && r.city !== cityFilter) return false;
+      if (cuisineFilter !== 'All' && r.cuisine.trim() !== cuisineFilter) return false;
       if (!q) return true;
       return (
         r.name.toLowerCase().includes(q) ||
         r.city.toLowerCase().includes(q) ||
         r.cuisine.toLowerCase().includes(q) ||
+        (r.cuisineSubtype?.toLowerCase().includes(q) ?? false) ||
         r.neighborhood.toLowerCase().includes(q) ||
         r.review.toLowerCase().includes(q) ||
         r.standoutDishes.some((d) => d.toLowerCase().includes(q))
@@ -227,29 +257,20 @@ export default function App({ initialUrl }: AppProps = {}) {
       if (sortMode === 'rating') {
         return (b.rating ?? -1) - (a.rating ?? -1) || b.visitDate.localeCompare(a.visitDate);
       }
+      if (sortMode === 'cuisine') {
+        return (
+          a.cuisine.localeCompare(b.cuisine) ||
+          (a.cuisineSubtype || '').localeCompare(b.cuisineSubtype || '') ||
+          (b.rating ?? -1) - (a.rating ?? -1) ||
+          a.name.localeCompare(b.name)
+        );
+      }
       if (sortMode === 'name') {
         return a.name.localeCompare(b.name);
       }
       return b.visitDate.localeCompare(a.visitDate);
     });
-  }, [restaurants, cityFilter, sortMode, searchQuery]);
-
-  const totalPhotos = useMemo(
-    () => restaurants.reduce((sum, r) => sum + r.photos.length, 0),
-    [restaurants],
-  );
-
-  const totalQueued = useMemo(
-    () => restaurants.filter((r) => r.publishToInstagram).length,
-    [restaurants],
-  );
-
-  const totalPublished = useMemo(
-    () => restaurants.reduce((sum, r) => sum + r.instagramPosts.length, 0),
-    [restaurants],
-  );
-
-  const uniqueCityCount = Math.max(0, cities.length - 1);
+  }, [restaurants, cityFilter, cuisineFilter, sortMode, searchQuery]);
 
   const handleUpdateRestaurant = (updated: RestaurantEntry) => {
     setRestaurants((prev) =>
@@ -415,11 +436,8 @@ export default function App({ initialUrl }: AppProps = {}) {
     : null;
 
   return (
-    <div id="top" className="min-h-screen bg-[#FAF9F6] text-[#141413]">
-      <Header
-        onAddRestaurant={() => setAddModalOpen(true)}
-        onNavigateHome={navigateHome}
-      />
+    <div id="top" className="min-h-screen bg-[#0C0C0B] text-[#F3F1EC]">
+      <Header onNavigateHome={navigateHome} />
 
       <main>
         {route.view === 'restaurant' ? (
@@ -437,6 +455,7 @@ export default function App({ initialUrl }: AppProps = {}) {
               githubError={githubError}
               onCommitToGitHub={handleCommitToGitHub}
               onNavigateHome={navigateHome}
+              onNavigateTools={navigateToTools}
               onNavigateRestaurant={navigateToRestaurant}
               onExportJson={() => downloadRestaurantsJson(restaurants)}
               onUpdate={handleUpdateRestaurant}
@@ -444,211 +463,43 @@ export default function App({ initialUrl }: AppProps = {}) {
             />
           ) : (
             <section className="mx-auto max-w-[1280px] px-5 py-24 text-center sm:px-8">
-              <p className="font-mono text-xs text-[#57554F]">404 · Entry Not Found</p>
-              <h1 className="mt-2 font-serif text-3xl sm:text-4xl font-medium text-[#141413]">
+              <p className="font-mono text-xs text-[#9B968C]">404 · Entry Not Found</p>
+              <h1 className="mt-2 font-serif text-3xl sm:text-4xl font-medium text-[#F3F1EC]">
                 Restaurant page not found
               </h1>
-              <p className="mt-3 text-sm text-[#57554F]">
+              <p className="mt-3 text-sm text-[#9B968C]">
                 This restaurant entry may have been deleted or the URL does not match a saved visit.
               </p>
               <button
                 type="button"
                 onClick={() => navigateHome()}
-                className="mt-6 inline-flex min-h-[42px] items-center gap-2 rounded-md bg-[#141413] px-5 py-2 text-sm font-medium text-[#FAF9F6] transition-colors hover:bg-[#C83E2B] cursor-pointer"
+                className="mt-6 inline-flex min-h-[42px] items-center gap-2 rounded-md bg-[#F3F1EC] px-5 py-2 text-sm font-medium text-[#0C0C0B] transition-colors hover:bg-[#D14935] hover:text-white cursor-pointer"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 Return to Journal
               </button>
             </section>
           )
-        ) : (
-          <>
-            {/* Editorial Hero */}
-            <section className="mx-auto max-w-[1280px] px-5 pt-10 pb-10 sm:px-8 sm:pt-14 sm:pb-12">
-              <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                <div className="max-w-2xl">
-                  <p className="text-xs font-medium text-[#57554F]">
-                    Culinary Monograph · @howard.eats.food
-                  </p>
-                  <h1 className="mt-3 font-serif text-4xl sm:text-5xl lg:text-[3.5rem] font-medium leading-[1.06] tracking-tight text-[#141413] [text-wrap:balance]">
-                    Tables Worth Remembering
-                  </h1>
-                  <p className="mt-4 max-w-[54ch] text-base leading-relaxed text-[#57554F]">
-                    A static restaurant journal and dish photography archive from Seattle, Paris,
-                    and Sydney—with GitHub Actions auto-publishing to{' '}
-                    <span className="font-medium text-[#141413]">@howard.eats.food</span>.
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setAddModalOpen(true)}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#C83E2B] px-5 py-2.5 text-sm font-medium text-white whitespace-nowrap transition-colors hover:bg-[#AE3322] cursor-pointer"
-                  >
-                    <Plus className="h-4 w-4" aria-hidden="true" />
-                    Log a Visit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigateHome('instagram')}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#DCD8CE] bg-white px-4 py-2.5 text-sm font-medium text-[#141413] whitespace-nowrap transition-colors hover:bg-[#F2EFE8] cursor-pointer"
-                  >
-                    <Instagram className="h-4 w-4" aria-hidden="true" />
-                    Instagram Queue ({totalQueued})
-                  </button>
-                </div>
+        ) : route.view === 'tools' ? (
+          <div>
+            <div className="mx-auto max-w-[1280px] px-5 pt-8 sm:px-8">
+              <div className="border-b border-[#272623] pb-5">
+                <a
+                  href="/"
+                  onClick={(e) => {
+                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                      e.preventDefault();
+                      navigateHome();
+                    }
+                  }}
+                  className="inline-flex min-h-[36px] items-center gap-2 text-sm font-medium text-[#9B968C] transition-colors hover:text-[#F3F1EC] whitespace-nowrap"
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  Back to Journal
+                </a>
               </div>
+            </div>
 
-              {/* Full-width 4-column quantitative strip */}
-              <dl className="mt-10 grid grid-cols-2 gap-6 border-y border-[#E6E4DD] py-6 sm:grid-cols-4">
-                <div>
-                  <dt className="text-xs text-[#57554F]">Restaurants Logged</dt>
-                  <dd className="mt-1 font-mono text-2xl font-medium tabular-nums text-[#141413]">
-                    {restaurants.length}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-[#57554F]">Cities Visited</dt>
-                  <dd className="mt-1 font-mono text-2xl font-medium tabular-nums text-[#141413]">
-                    {uniqueCityCount}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-[#57554F]">Photos Archived</dt>
-                  <dd className="mt-1 font-mono text-2xl font-medium tabular-nums text-[#141413]">
-                    {totalPhotos}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-[#57554F]">IG Queued · Posted</dt>
-                  <dd className="mt-1 font-mono text-2xl font-medium tabular-nums text-[#141413]">
-                    {totalQueued}
-                    <span className="mx-2 text-[#C7C3B8]">/</span>
-                    {totalPublished}
-                  </dd>
-                </div>
-              </dl>
-            </section>
-
-            {/* Journal Gallery Section */}
-            <section id="journal" className="scroll-mt-20 py-10 sm:py-14">
-              <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-                <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-                  <div>
-                    <p className="text-xs font-medium text-[#57554F]">Selected Tables</p>
-                    <h2 className="mt-1.5 font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#141413]">
-                      Restaurant Journal
-                    </h2>
-                  </div>
-
-                  {/* Filter & Search Toolbar */}
-                  <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                    <div
-                      role="group"
-                      aria-label="Filter restaurants by city"
-                      className="flex items-center gap-1 overflow-x-auto rounded-lg bg-[#EFECE4] p-1"
-                    >
-                      {cities.map((city) => (
-                        <button
-                          key={city}
-                          type="button"
-                          onClick={() => setCityFilter(city)}
-                          className={`rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                            cityFilter === city
-                              ? 'bg-white text-[#141413] shadow-xs'
-                              : 'text-[#57554F] hover:text-[#141413]'
-                          }`}
-                        >
-                          {city}
-                        </button>
-                      ))}
-                    </div>
-
-                    <select
-                      aria-label="Sort restaurants"
-                      value={sortMode}
-                      onChange={(e) => setSortMode(e.target.value as SortMode)}
-                      className="min-h-[36px] rounded-lg border border-[#DCD8CE] bg-white px-3 py-1.5 text-xs font-medium text-[#141413] cursor-pointer"
-                    >
-                      <option value="newest">Newest First</option>
-                      <option value="rating">Highest Rated</option>
-                      <option value="name">Alphabetical</option>
-                    </select>
-
-                    <div className="relative">
-                      <Search
-                        className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8C867A]"
-                        aria-hidden="true"
-                      />
-                      <input
-                        type="search"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Search restaurants or dishes..."
-                        aria-label="Search restaurants or dishes"
-                        className="min-h-[36px] w-full rounded-lg border border-[#DCD8CE] bg-white pl-8 pr-3 py-1.5 text-xs text-[#141413] placeholder:text-[#8C867A] focus:border-[#141413] focus:outline-none sm:w-56"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {filteredRestaurants.length === 0 ? (
-                  <div className="mt-10 rounded-xl border border-[#E6E4DD] bg-white px-6 py-14 text-center">
-                    <p className="font-serif text-xl text-[#141413]">
-                      No restaurants match your filter
-                    </p>
-                    <p className="mt-1 text-sm text-[#57554F]">
-                      Clear your search query or add a new dining visit.
-                    </p>
-                    <div className="mt-5 flex items-center justify-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCityFilter('All');
-                          setSearchQuery('');
-                        }}
-                        className="rounded-md border border-[#DCD8CE] bg-white px-4 py-2 text-xs font-medium text-[#141413] hover:bg-[#F2EFE8] cursor-pointer"
-                      >
-                        Reset Filters
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setAddModalOpen(true)}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-[#141413] px-4 py-2 text-xs font-medium text-white hover:bg-[#C83E2B] cursor-pointer"
-                      >
-                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                        Add Restaurant
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                    {filteredRestaurants.map((restaurant, idx) => (
-                      <RestaurantCard
-                        key={restaurant.id}
-                        restaurant={restaurant}
-                        featured={
-                          idx === 0 &&
-                          cityFilter === 'All' &&
-                          !searchQuery.trim() &&
-                          restaurant.photos.length > 0
-                        }
-                        onSelect={(r) => navigateToRestaurant(r.id, 'journal')}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-            </section>
-
-            {/* Chronological Table Index */}
-            <ArchiveTable
-              restaurants={restaurants}
-              onSelect={(r) => navigateToRestaurant(r.id, 'journal')}
-            />
-
-            {/* Static GitHub Actions Instagram Auto-Publish Studio */}
             <InstagramHub
               settings={igSettings}
               onUpdateSettings={setIgSettings}
@@ -665,6 +516,7 @@ export default function App({ initialUrl }: AppProps = {}) {
               onDisconnectGitHub={handleDisconnectGitHub}
               onCommitToGitHub={(msg) => handleCommitToGitHub(msg)}
               onPullFromGitHub={handlePullFromGitHub}
+              onAddRestaurant={() => setAddModalOpen(true)}
               onOpenGooglePhotosImport={() => setTakeoutModalOpen(true)}
               onToggleQueue={handleToggleQueue}
               onResetToRepo={handleResetToRepo}
@@ -672,12 +524,136 @@ export default function App({ initialUrl }: AppProps = {}) {
                 navigateToRestaurant(r.id, 'instagram')
               }
             />
+          </div>
+        ) : (
+          <>
+            {/* Journal Gallery Section */}
+            <section id="journal" className="scroll-mt-20 pt-10 pb-12 sm:pt-12 sm:pb-16">
+              <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
+                <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+                  <h1 className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] font-medium tracking-tight text-[#F3F1EC]">
+                    Restaurant Journal
+                  </h1>
+
+                  {/* Filter & Search Toolbar */}
+                  <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                    <div
+                      role="group"
+                      aria-label="Filter restaurants by city"
+                      className="flex items-center gap-1 overflow-x-auto rounded-lg border border-[#272623] bg-[#151513] p-1"
+                    >
+                      {cities.map((city) => (
+                        <button
+                          key={city}
+                          type="button"
+                          onClick={() => setCityFilter(city)}
+                          className={`rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                            cityFilter === city
+                              ? 'bg-[#282724] text-[#F3F1EC]'
+                              : 'text-[#9B968C] hover:text-[#F3F1EC]'
+                          }`}
+                        >
+                          {city}
+                        </button>
+                      ))}
+                    </div>
+
+                    <select
+                      aria-label="Filter restaurants by cuisine"
+                      value={cuisineFilter}
+                      onChange={(e) => setCuisineFilter(e.target.value)}
+                      className="min-h-[36px] rounded-lg border border-[#32302C] bg-[#151513] px-3 py-1.5 text-xs font-medium text-[#F3F1EC] cursor-pointer focus:border-[#EB634E] focus:outline-none"
+                    >
+                      {cuisines.map((cuisine) => (
+                        <option key={cuisine} value={cuisine}>
+                          {cuisine === 'All' ? 'All Cuisines' : cuisine}
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      aria-label="Sort restaurants"
+                      value={sortMode}
+                      onChange={(e) => setSortMode(e.target.value as SortMode)}
+                      className="min-h-[36px] rounded-lg border border-[#32302C] bg-[#151513] px-3 py-1.5 text-xs font-medium text-[#F3F1EC] cursor-pointer focus:border-[#EB634E] focus:outline-none"
+                    >
+                      <option value="newest">Newest First</option>
+                      <option value="rating">Highest Rated</option>
+                      <option value="cuisine">Cuisine (A–Z)</option>
+                      <option value="name">Alphabetical</option>
+                    </select>
+
+                    <div className="relative">
+                      <Search
+                        className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8E897F]"
+                        aria-hidden="true"
+                      />
+                      <input
+                        type="search"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search restaurants or dishes..."
+                        aria-label="Search restaurants or dishes"
+                        className="min-h-[36px] w-full rounded-lg border border-[#32302C] bg-[#151513] pl-8 pr-3 py-1.5 text-xs text-[#F3F1EC] placeholder:text-[#8E897F] focus:border-[#EB634E] focus:outline-none sm:w-56"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {filteredRestaurants.length === 0 ? (
+                  <div className="mt-10 rounded-xl border border-[#272623] bg-[#151513] px-6 py-14 text-center">
+                    <p className="font-serif text-xl text-[#F3F1EC]">
+                      No restaurants match your filter
+                    </p>
+                    <p className="mt-1 text-sm text-[#9B968C]">
+                      Clear your search query or reset filters to view all saved tables.
+                    </p>
+                    <div className="mt-5 flex items-center justify-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCityFilter('All');
+                          setCuisineFilter('All');
+                          setSearchQuery('');
+                        }}
+                        className="rounded-md border border-[#35332E] bg-[#1B1A18] px-4 py-2 text-xs font-medium text-[#F3F1EC] transition-colors hover:bg-[#262522] cursor-pointer"
+                      >
+                        Reset Filters
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {filteredRestaurants.map((restaurant, idx) => (
+                      <RestaurantCard
+                        key={restaurant.id}
+                        restaurant={restaurant}
+                        featured={
+                          idx === 0 &&
+                          cityFilter === 'All' &&
+                          cuisineFilter === 'All' &&
+                          !searchQuery.trim() &&
+                          restaurant.photos.length > 0
+                        }
+                        onSelect={(r) => navigateToRestaurant(r.id, 'journal')}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* Chronological Table Index */}
+            <ArchiveTable
+              restaurants={restaurants}
+              onSelect={(r) => navigateToRestaurant(r.id, 'journal')}
+            />
           </>
         )}
       </main>
 
-      <footer className="border-t border-[#E6E4DD] py-8">
-        <div className="mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-4 px-5 text-xs text-[#57554F] sm:flex-row sm:items-center sm:px-8">
+      <footer className="border-t border-[#272623] py-8">
+        <div className="mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-4 px-5 text-xs text-[#9B968C] sm:flex-row sm:items-center sm:px-8">
           <a
             href="/"
             onClick={(e) => {
@@ -686,55 +662,18 @@ export default function App({ initialUrl }: AppProps = {}) {
                 navigateHome();
               }
             }}
-            className="font-serif text-sm text-[#141413]"
+            className="font-serif text-sm text-[#F3F1EC]"
           >
             Howard Eats Food
           </a>
-          <div className="flex flex-wrap items-center gap-6">
-            <a
-              href="/#journal"
-              onClick={(e) => {
-                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                  e.preventDefault();
-                  navigateHome('journal');
-                }
-              }}
-              className="hover:text-[#141413]"
-            >
-              Journal
-            </a>
-            <a
-              href="/#archive"
-              onClick={(e) => {
-                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                  e.preventDefault();
-                  navigateHome('archive');
-                }
-              }}
-              className="hover:text-[#141413]"
-            >
-              Archive
-            </a>
-            <a
-              href="/#instagram"
-              onClick={(e) => {
-                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                  e.preventDefault();
-                  navigateHome('instagram');
-                }
-              }}
-              className="hover:text-[#141413]"
-            >
-              @howard.eats.food
-            </a>
-            <button
-              type="button"
-              onClick={() => setAddModalOpen(true)}
-              className="font-medium text-[#141413] hover:text-[#C83E2B] cursor-pointer"
-            >
-              Add Restaurant
-            </button>
-          </div>
+          <a
+            href="https://www.instagram.com/howard.eats.food/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-[#F3F1EC] transition-colors hover:text-[#EB634E]"
+          >
+            @howard.eats.food
+          </a>
         </div>
       </footer>
 

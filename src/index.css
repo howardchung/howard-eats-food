@@ -1,15 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
   html {
-    background-color: #FAF9F6;
-    color: #141413;
+    color-scheme: dark;
+    background-color: #0C0C0B;
+    color: #F3F1EC;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
@@ -17,9 +18,10 @@
   }
 
   body {
-    background-color: #FAF9F6;
-    color: #141413;
+    background-color: #0C0C0B;
+    color: #F3F1EC;
     margin: 0;
+    letter-spacing: 0.005em;
   }
 
   button:focus-visible,
@@ -27,7 +29,7 @@
   input:focus-visible,
   textarea:focus-visible,
   select:focus-visible {
-    outline: 2px solid #C83E2B;
+    outline: 2px solid #EB634E;
     outline-offset: 2px;
   }
 }

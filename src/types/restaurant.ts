@@ -24,6 +24,10 @@ export interface RestaurantEntry {
   city: string;
   neighborhood: string;
   cuisine: string;
+  coordinates?: {
+    lat: number;
+    lng: number;
+  };
   rating: number | null; // 0-10 scale
   summary: string;
   review: string;

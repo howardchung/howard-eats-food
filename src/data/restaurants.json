@@ -7,6 +7,10 @@
     "city": "Sydney",
     "neighborhood": "Surry Hills",
     "cuisine": "Wood-Fired Contemporary",
+    "coordinates": {
+      "lat": -33.881315,
+      "lng": 151.209897
+    },
     "rating": 9.5,
     "summary": "Zero gas, zero electricity—pure wood-fire restraint and extraordinary dry-aged beef.",
     "review": "Watching the kitchen cook entirely over glowing embers and different native woods makes every course feel elemental. The dry-aged ribeye carried a deep, clean crust with remarkably tender marbling and blistered greens alongside.",
@@ -25,8 +29,12 @@
     "michelinStars": 0,
     "visitDate": "2026-07-26",
     "city": "Seattle",
-    "neighborhood": "Seattle",
+    "neighborhood": "Redmond / Greater Seattle",
     "cuisine": "Contemporary Japanese",
+    "coordinates": {
+      "lat": 47.667253,
+      "lng": -122.102364
+    },
     "rating": 9.0,
     "summary": "Quiet precision, clean seasonal dashi, and thoughtful pacing from start to finish.",
     "review": "Add your full tasting notes and favorite courses from Towa. Upload photos from your camera roll to feature them in the gallery or publish directly to @howard.eats.food.",
@@ -46,6 +54,10 @@
     "city": "Seattle",
     "neighborhood": "Wallingford",
     "cuisine": "Pacific Northwest",
+    "coordinates": {
+      "lat": 47.66119,
+      "lng": -122.340092
+    },
     "rating": 9.2,
     "summary": "Intimate Wallingford dining room turning regional craft into playful, focused plates.",
     "review": "Thoughtful, expressive Pacific Northwest cooking set inside a warm converted Craftsman home. Inventive flavor pairings stay grounded in peak local seafood and produce.",
@@ -65,6 +77,10 @@
     "city": "Paris",
     "neighborhood": "11th Arrondissement",
     "cuisine": "Neo-Bistro / French",
+    "coordinates": {
+      "lat": 48.853611,
+      "lng": 2.38062
+    },
     "rating": 9.6,
     "summary": "Effortless Parisian neo-bistro benchmark—inventive, light, and deeply seasonal.",
     "review": "Worth every bit of the reservation hunt on Rue de Charonne. Natural daylight across weathered oak tables, a relaxed rhythm in the room, and razor-sharp seasoning on every course—especially the seared scallop with charred baby leek and buckwheat.",
@@ -85,6 +101,10 @@
     "city": "Seattle",
     "neighborhood": "Hillman City",
     "cuisine": "Filipino-American Tasting",
+    "coordinates": {
+      "lat": 47.55171,
+      "lng": -122.278223
+    },
     "rating": 9.7,
     "summary": "Deeply personal storytelling through Pacific Northwest ingredients and Filipino heritage.",
     "review": "One of the most memorable and heartfelt tasting menus anywhere. Around the intimate counter in Hillman City, every course weaves Pacific Northwest farms and waters with Filipino flavors and history—highlighted by sweet Dungeness crab with bright calamansi.",
@@ -103,8 +123,12 @@
     "michelinStars": 0,
     "visitDate": "2026-01-03",
     "city": "Seattle",
-    "neighborhood": "Greater Seattle",
+    "neighborhood": "Lower Queen Anne",
     "cuisine": "Edomae Sushi",
+    "coordinates": {
+      "lat": 47.62443,
+      "lng": -122.3577
+    },
     "rating": 8.9,
     "summary": "Clean cuts, balanced shari temperature, and an approachable neighborhood counter.",
     "review": "A crisp early-January sushi dinner with well-seasoned rice and fresh seasonal fish. Add your favorite nigiri pieces and upload photos from the night.",
@@ -124,6 +148,10 @@
     "city": "Seattle",
     "neighborhood": "Capitol Hill",
     "cuisine": "Kaiseki & Edomae Omakase",
+    "coordinates": {
+      "lat": 47.62058,
+      "lng": -122.3213
+    },
     "rating": 9.8,
     "summary": "Nine-seat hinoki counter delivering Seattle’s pinnacle of kaiseki and aged nigiri.",
     "review": "Hushed, meticulous, and unforgettable. Hideaki Taneda’s progression from delicate otsumami into warm akazu-seasoned nigiri is pure craft—the aged bluefin otoro practically dissolved on contact.",
@@ -144,6 +172,10 @@
     "city": "Seattle",
     "neighborhood": "Pike Place Market",
     "cuisine": "Edomae Sushi",
+    "coordinates": {
+      "lat": 47.60997,
+      "lng": -122.34138
+    },
     "rating": 9.4,
     "summary": "Shiro Kashiba’s Pike Place institution celebrating Puget Sound shellfish and classic Edomae craft.",
     "review": "Sitting at the counter right above Pike Place Market remains a quintessential Seattle dining experience. Local geoduck, spot prawn, and black cod shine alongside classic Japanese fish.",
@@ -164,6 +196,10 @@
     "city": "Seattle",
     "neighborhood": "Queen Anne",
     "cuisine": "Pacific Northwest Fine Dining",
+    "coordinates": {
+      "lat": 47.64309,
+      "lng": -122.34675
+    },
     "rating": 9.5,
     "summary": "Mid-century architectural grace overlooking Lake Union with timeless Pacific Northwest hospitality.",
     "review": "From the sweeping cedar-and-glass view over Lake Union to unhurried, genuine hospitality, Canlis sets its own timeless standard. The seared wild sablefish with chanterelles and smoked dashi captured the region in a single bowl.",

@@ -7,6 +7,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  FolderOpen,
   GitBranch,
   GitCommitHorizontal,
   KeyRound,
@@ -44,6 +45,7 @@ interface InstagramHubProps {
   onDisconnectGitHub: () => void;
   onCommitToGitHub: (commitMessage?: string) => Promise<boolean>;
   onPullFromGitHub: () => Promise<boolean>;
+  onOpenGooglePhotosImport: () => void;
   onToggleQueue: (restaurant: RestaurantEntry, queued: boolean) => void;
   onResetToRepo: () => void;
   onOpenRestaurantForPublish: (restaurant: RestaurantEntry) => void;
@@ -64,6 +66,7 @@ export function InstagramHub({
   onDisconnectGitHub,
   onCommitToGitHub,
   onPullFromGitHub,
+  onOpenGooglePhotosImport,
   onToggleQueue,
   onResetToRepo,
   onOpenRestaurantForPublish,
@@ -148,6 +151,14 @@ export function InstagramHub({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenGooglePhotosImport}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-[#141413] px-4 py-2 text-sm font-medium text-[#FAF9F6] whitespace-nowrap transition-colors hover:bg-[#C83E2B] cursor-pointer"
+            >
+              <FolderOpen className="h-4 w-4" aria-hidden="true" />
+              Import Google Photos
+            </button>
             <button
               type="button"
               onClick={() => downloadRestaurantsJson(restaurants)}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Instagram, Plus, Search } from 'lucide-react';
-import type { AutoPublishSettings, RestaurantEntry } from './types/restaurant';
+import type { AutoPublishSettings, RestaurantEntry, RestaurantPhoto } from './types/restaurant';
 import {
   DEFAULT_AUTO_PUBLISH_SETTINGS,
   INITIAL_RESTAURANTS,
@@ -34,6 +34,7 @@ import {
   type RestaurantPageTab,
 } from './components/RestaurantPage';
 import { AddRestaurantModal } from './components/AddRestaurantModal';
+import { GooglePhotosImportModal } from './components/GooglePhotosImportModal';
 
 type SortMode = 'newest' | 'rating' | 'name';
 
@@ -87,6 +88,7 @@ export default function App({ initialUrl }: AppProps = {}) {
   const [sortMode, setSortMode] = useState<SortMode>('newest');
   const [searchQuery, setSearchQuery] = useState('');
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [takeoutModalOpen, setTakeoutModalOpen] = useState(false);
 
   // GitHub direct commit state (repo config and fine-grained PAT persisted in localStorage)
   const [githubConfig, setGithubConfig] = useState<GitHubRepoConfig>(DEFAULT_GITHUB_CONFIG);
@@ -345,14 +347,17 @@ export default function App({ initialUrl }: AppProps = {}) {
   const handleCommitToGitHub = async (
     commitMessage?: string,
     overrideEntry?: RestaurantEntry,
+    overrideList?: RestaurantEntry[],
   ): Promise<boolean> => {
     if (!githubToken || !githubRepoInfo) {
       setGithubError('Connect your GitHub repository and fine-grained PAT first.');
       return false;
     }
-    const targetList = overrideEntry
-      ? restaurants.map((item) => (item.id === overrideEntry.id ? overrideEntry : item))
-      : restaurants;
+    const targetList = overrideList
+      ? overrideList
+      : overrideEntry
+        ? restaurants.map((item) => (item.id === overrideEntry.id ? overrideEntry : item))
+        : restaurants;
 
     setGithubBusy('committing');
     setGithubError(null);
@@ -383,6 +388,34 @@ export default function App({ initialUrl }: AppProps = {}) {
       return false;
     } finally {
       setGithubBusy('idle');
+    }
+  };
+
+  const handleAttachTakeoutPhotos = async (
+    additionsByRestaurantId: Map<string, RestaurantPhoto[]>,
+    andCommitToGitHub: boolean,
+  ): Promise<void> => {
+    const now = new Date().toISOString();
+    let totalAdded = 0;
+    const nextRestaurants = restaurants.map((entry) => {
+      const added = additionsByRestaurantId.get(entry.id);
+      if (!added || added.length === 0) return entry;
+      totalAdded += added.length;
+      return {
+        ...entry,
+        photos: [...entry.photos, ...added],
+        updatedAt: now,
+      };
+    });
+
+    setRestaurants(nextRestaurants);
+
+    if (andCommitToGitHub && totalAdded > 0) {
+      await handleCommitToGitHub(
+        `Import ${totalAdded} photo${totalAdded === 1 ? '' : 's'} from Google Photos archive`,
+        undefined,
+        nextRestaurants,
+      );
     }
   };
 
@@ -660,6 +693,7 @@ export default function App({ initialUrl }: AppProps = {}) {
               onDisconnectGitHub={handleDisconnectGitHub}
               onCommitToGitHub={(msg) => handleCommitToGitHub(msg)}
               onPullFromGitHub={handlePullFromGitHub}
+              onOpenGooglePhotosImport={() => setTakeoutModalOpen(true)}
               onToggleQueue={handleToggleQueue}
               onResetToRepo={handleResetToRepo}
               onOpenRestaurantForPublish={(r) =>
@@ -737,6 +771,16 @@ export default function App({ initialUrl }: AppProps = {}) {
           autoPublishSettings={igSettings}
           onClose={() => setAddModalOpen(false)}
           onCreate={handleCreateRestaurant}
+        />
+      )}
+
+      {takeoutModalOpen && (
+        <GooglePhotosImportModal
+          restaurants={restaurants}
+          githubConnected={githubConnected}
+          githubCommitting={githubBusy === 'committing'}
+          onClose={() => setTakeoutModalOpen(false)}
+          onAttachPhotos={handleAttachTakeoutPhotos}
         />
       )}
     </div>

@@ -15,6 +15,8 @@ export const DEFAULT_AUTO_PUBLISH_SETTINGS: AutoPublishSettings = {
 const REMOVED_PLACEHOLDER_PREFIX = '/src/assets/images/';
 const REMOVED_RESTAURANT_IDS = new Set(['husk-2025-09-18', 'ramie-2026-12-17']);
 
+const INITIAL_BY_ID = new Map(INITIAL_RESTAURANTS.map((r) => [r.id, r]));
+
 export function loadRestaurants(): RestaurantEntry[] {
   if (typeof localStorage === 'undefined') return INITIAL_RESTAURANTS;
   try {
@@ -42,11 +44,13 @@ export function loadRestaurants(): RestaurantEntry[] {
                 !photo.url.startsWith(REMOVED_PLACEHOLDER_PREFIX),
             )
           : [];
+        const repoMatch = INITIAL_BY_ID.get(migratedId);
         return {
           ...entry,
           id: migratedId,
           visitDate: migratedVisitDate,
           name: migratedName,
+          coordinates: entry.coordinates ?? repoMatch?.coordinates,
           photos: cleanedPhotos,
         };
       });

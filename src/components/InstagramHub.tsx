@@ -428,13 +428,13 @@ export function InstagramHub({
                     01.
                   </span>
                   <span>
-                    Save your long-lived{' '}
-                    <strong className="font-medium text-[#141413]">Instagram User Access Token</strong>{' '}
+                    Save your{' '}
+                    <strong className="font-medium text-[#141413]">Instagram Access Token</strong>{' '}
                     as a GitHub Actions secret named{' '}
                     <code className="rounded bg-[#FAF9F6] px-1.5 py-0.5 font-mono text-xs text-[#141413]">
                       INSTAGRAM_ACCESS_TOKEN
                     </code>
-                    . A monthly GitHub Action automatically refreshes it before the 60-day expiry.
+                    .
                   </span>
                 </li>
                 <li className="flex gap-3">
@@ -462,9 +462,8 @@ export function InstagramHub({
 
               <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#EFECE4] pt-4 text-xs text-[#57554F]">
                 <span>
-                  Workflows:{' '}
-                  <code className="font-mono text-[#141413]">publish-instagram.yml</code> ·{' '}
-                  <code className="font-mono text-[#141413]">refresh-instagram-token.yml</code>
+                  Workflow:{' '}
+                  <code className="font-mono text-[#141413]">publish-instagram.yml</code>
                 </span>
                 {!confirmReset ? (
                   <button

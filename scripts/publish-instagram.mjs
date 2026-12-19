@@ -10,7 +10,6 @@ if (!accessToken) {
   process.exit(1);
 }
 
-const siteBaseUrl = process.env.SITE_BASE_URL?.trim().replace(/\/+$/, '') || '';
 const githubRepo = process.env.GITHUB_REPOSITORY?.trim() || '';
 const githubBranch = process.env.GITHUB_REF_NAME?.trim() || 'main';
 
@@ -83,26 +82,20 @@ function resolvePublicPhotoUrl(rawUrl) {
   }
 
   if (url.startsWith('/photos/')) {
-    if (siteBaseUrl) {
-      return `${siteBaseUrl}${url}`;
-    }
     if (githubRepo) {
       return `https://raw.githubusercontent.com/${githubRepo}/${githubBranch}/public${url}`;
     }
     throw new Error(
-      `Set SITE_BASE_URL or run inside GitHub Actions to resolve repo photo path: ${url}`,
+      `Run inside GitHub Actions (or set GITHUB_REPOSITORY) to resolve repo photo path: ${url}`,
     );
   }
 
   if (url.startsWith('/src/assets/')) {
-    if (siteBaseUrl) {
-      return `${siteBaseUrl}${url}`;
-    }
     if (githubRepo) {
       return `https://raw.githubusercontent.com/${githubRepo}/${githubBranch}${url}`;
     }
     throw new Error(
-      `Set SITE_BASE_URL or run inside GitHub Actions to resolve asset path: ${url}`,
+      `Run inside GitHub Actions (or set GITHUB_REPOSITORY) to resolve asset path: ${url}`,
     );
   }
 
@@ -152,7 +145,7 @@ async function waitForContainer(creationId) {
 
 async function resolveAccount() {
   const profile = await igGet('/me', { fields: 'user_id,username' });
-  const igUserId = String(process.env.INSTAGRAM_USER_ID?.trim() || profile.user_id || profile.id || '');
+  const igUserId = String(profile.user_id || profile.id || '');
   const username = String(profile.username || 'howard.eats.food');
   if (!igUserId) {
     throw new Error('Could not resolve Instagram creator user ID.');

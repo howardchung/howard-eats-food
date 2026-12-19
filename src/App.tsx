@@ -5,20 +5,13 @@ import {
   DEFAULT_AUTO_PUBLISH_SETTINGS,
   INITIAL_RESTAURANTS,
   downloadRestaurantsJson,
-  loadAutoPublishSettings,
-  loadRestaurants,
-  resetRestaurantsToRepo,
-  saveAutoPublishSettings,
-  saveRestaurants,
 } from './lib/storage';
 import {
   DEFAULT_GITHUB_CONFIG,
   clearGitHubToken,
   commitJournalToGitHub,
-  loadGitHubConfig,
   loadGitHubToken,
   pullRestaurantsFromGitHub,
-  saveGitHubConfig,
   saveGitHubToken,
   verifyGitHubAccess,
   type GitHubRepoConfig,
@@ -77,11 +70,8 @@ export interface AppProps {
 }
 
 export default function App({ initialUrl }: AppProps = {}) {
-  // Initialize with SSR-safe repo defaults so pre-rendered HTML hydrates cleanly,
-  // then load browser localStorage state in an effect right after mount.
   const [restaurants, setRestaurants] = useState<RestaurantEntry[]>(INITIAL_RESTAURANTS);
   const [igSettings, setIgSettings] = useState<AutoPublishSettings>(DEFAULT_AUTO_PUBLISH_SETTINGS);
-  const [storageReady, setStorageReady] = useState(false);
   const [route, setRoute] = useState<ParsedRoute>(() => parseRouteUrl(initialUrl));
 
   const [cityFilter, setCityFilter] = useState<string>('All');
@@ -90,7 +80,7 @@ export default function App({ initialUrl }: AppProps = {}) {
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [takeoutModalOpen, setTakeoutModalOpen] = useState(false);
 
-  // GitHub direct commit state (repo config and fine-grained PAT persisted in localStorage)
+  // GitHub direct commit state (fine-grained PAT persisted in localStorage)
   const [githubConfig, setGithubConfig] = useState<GitHubRepoConfig>(DEFAULT_GITHUB_CONFIG);
   const [githubToken, setGithubToken] = useState<string>('');
   const [githubRepoInfo, setGithubRepoInfo] = useState<GitHubVerifyResult | null>(null);
@@ -101,21 +91,17 @@ export default function App({ initialUrl }: AppProps = {}) {
   const [githubError, setGithubError] = useState<string | null>(null);
 
   useEffect(() => {
-    setRestaurants(loadRestaurants());
-    setIgSettings(loadAutoPublishSettings());
-    const savedConfig = loadGitHubConfig();
     const savedToken = loadGitHubToken();
-    setGithubConfig(savedConfig);
+    if (!savedToken) return;
     setGithubToken(savedToken);
-    setStorageReady(true);
 
-    if (!savedToken || !savedConfig.owner.trim() || !savedConfig.repo.trim()) {
+    if (!DEFAULT_GITHUB_CONFIG.owner.trim() || !DEFAULT_GITHUB_CONFIG.repo.trim()) {
       return;
     }
 
     let cancelled = false;
     setGithubBusy('verifying');
-    verifyGitHubAccess(savedConfig, savedToken)
+    verifyGitHubAccess(DEFAULT_GITHUB_CONFIG, savedToken)
       .then((info) => {
         if (cancelled) return;
         if (info.canPush) {
@@ -142,21 +128,6 @@ export default function App({ initialUrl }: AppProps = {}) {
       cancelled = true;
     };
   }, []);
-
-  useEffect(() => {
-    if (!storageReady) return;
-    saveRestaurants(restaurants);
-  }, [restaurants, storageReady]);
-
-  useEffect(() => {
-    if (!storageReady) return;
-    saveAutoPublishSettings(igSettings);
-  }, [igSettings, storageReady]);
-
-  useEffect(() => {
-    if (!storageReady) return;
-    saveGitHubConfig(githubConfig);
-  }, [githubConfig, storageReady]);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -305,14 +276,15 @@ export default function App({ initialUrl }: AppProps = {}) {
   };
 
   const handleResetToRepo = () => {
-    setRestaurants(resetRestaurantsToRepo());
+    setRestaurants(INITIAL_RESTAURANTS);
   };
 
   const handleConnectGitHub = async (config: GitHubRepoConfig, token: string): Promise<boolean> => {
+    const effectiveToken = token.trim() || githubToken;
     setGithubBusy('verifying');
     setGithubError(null);
     try {
-      const info = await verifyGitHubAccess(config, token);
+      const info = await verifyGitHubAccess(config, effectiveToken);
       if (!info.canPush) {
         throw new Error(
           `Token has read-only access to ${info.fullName}. Grant "Contents: Read and write" permission on your fine-grained PAT.`,
@@ -323,10 +295,9 @@ export default function App({ initialUrl }: AppProps = {}) {
         repo: config.repo.trim(),
         branch: config.branch.trim() || info.defaultBranch || 'main',
       };
-      const trimmedToken = token.trim();
       setGithubConfig(normalizedConfig);
-      setGithubToken(trimmedToken);
-      saveGitHubToken(trimmedToken);
+      setGithubToken(effectiveToken);
+      saveGitHubToken(effectiveToken);
       setGithubRepoInfo(info);
       return true;
     } catch (err) {
@@ -685,6 +656,7 @@ export default function App({ initialUrl }: AppProps = {}) {
               githubConfig={githubConfig}
               githubRepoInfo={githubRepoInfo}
               githubConnected={githubConnected}
+              hasSavedGitHubToken={Boolean(githubToken)}
               githubBusy={githubBusy}
               lastGitHubCommit={lastGitHubCommit}
               githubError={githubError}

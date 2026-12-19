@@ -2,13 +2,85 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, type Plugin} from 'vite';
+
+const VIRTUAL_PHOTOS_ID = 'virtual:restaurant-photos';
+const RESOLVED_VIRTUAL_PHOTOS_ID = `\0${VIRTUAL_PHOTOS_ID}`;
+const SUPPORTED_PHOTO_EXT = /\.(jpe?g|png|webp|avif|gif)$/i;
+
+function scanPublicPhotos(photosRoot: string): Record<string, string[]> {
+  const manifest: Record<string, string[]> = {};
+  if (!fs.existsSync(photosRoot)) {
+    return manifest;
+  }
+
+  const dirs = fs
+    .readdirSync(photosRoot, {withFileTypes: true})
+    .filter((entry) => entry.isDirectory())
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  for (const dir of dirs) {
+    const dirPath = path.join(photosRoot, dir.name);
+    const files = fs
+      .readdirSync(dirPath, {withFileTypes: true})
+      .filter((entry) => entry.isFile() && SUPPORTED_PHOTO_EXT.test(entry.name))
+      .map((entry) => entry.name)
+      .sort((a, b) => a.localeCompare(b, undefined, {numeric: true, sensitivity: 'base'}));
+
+    if (files.length > 0) {
+      manifest[dir.name] = files;
+    }
+  }
+
+  return manifest;
+}
+
+function restaurantPhotosPlugin(): Plugin {
+  const photosRoot = path.resolve(__dirname, 'public/photos');
+
+  return {
+    name: 'restaurant-photos-manifest',
+    resolveId(id) {
+      if (id === VIRTUAL_PHOTOS_ID) {
+        return RESOLVED_VIRTUAL_PHOTOS_ID;
+      }
+    },
+    load(id) {
+      if (id === RESOLVED_VIRTUAL_PHOTOS_ID) {
+        const manifest = scanPublicPhotos(photosRoot);
+        return `export default ${JSON.stringify(manifest)};`;
+      }
+    },
+    configureServer(server) {
+      if (process.env.DISABLE_HMR === 'true') {
+        return;
+      }
+      const reloadIfPhotoChanged = (changedPath: string) => {
+        const resolved = path.resolve(changedPath);
+        if (resolved === photosRoot || resolved.startsWith(`${photosRoot}${path.sep}`)) {
+          const mod = server.moduleGraph.getModuleById(RESOLVED_VIRTUAL_PHOTOS_ID);
+          if (mod) {
+            server.moduleGraph.invalidateModule(mod);
+          }
+          server.ws.send({type: 'full-reload'});
+        }
+      };
+
+      server.watcher.add(photosRoot);
+      server.watcher.on('add', reloadIfPhotoChanged);
+      server.watcher.on('unlink', reloadIfPhotoChanged);
+      server.watcher.on('addDir', reloadIfPhotoChanged);
+      server.watcher.on('unlinkDir', reloadIfPhotoChanged);
+    },
+  };
+}
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      restaurantPhotosPlugin(),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

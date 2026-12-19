@@ -3,6 +3,37 @@ import path from 'node:path';
 
 const IG_GRAPH_BASE = 'https://graph.instagram.com/v21.0';
 const RESTAURANTS_PATH = path.resolve(process.cwd(), 'src', 'data', 'restaurants.json');
+const PUBLIC_PHOTOS_DIR = path.resolve(process.cwd(), 'public', 'photos');
+const SUPPORTED_PHOTO_EXT = /\.(jpe?g|png|webp|avif|gif)$/i;
+
+function getRestaurantPhotoUrls(entry) {
+  const dirPrefix = `/photos/${entry.id}/`;
+  const urls = [];
+
+  const dirPath = path.join(PUBLIC_PHOTOS_DIR, entry.id);
+  if (fs.existsSync(dirPath)) {
+    const files = fs
+      .readdirSync(dirPath, { withFileTypes: true })
+      .filter((d) => d.isFile() && SUPPORTED_PHOTO_EXT.test(d.name))
+      .map((d) => d.name)
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+    for (const file of files) {
+      urls.push(`${dirPrefix}${file}`);
+    }
+  }
+
+  if (Array.isArray(entry.photos)) {
+    for (const p of entry.photos) {
+      if (!p || typeof p !== 'object') continue;
+      if (typeof p.file === 'string' && p.file.trim()) continue;
+      if (typeof p.url === 'string' && p.url.trim() && !p.url.startsWith(dirPrefix)) {
+        urls.push(p.url.trim());
+      }
+    }
+  }
+
+  return urls;
+}
 
 const accessToken = process.env.INSTAGRAM_ACCESS_TOKEN?.trim();
 if (!accessToken) {
@@ -154,13 +185,13 @@ async function resolveAccount() {
 }
 
 async function publishRestaurant(entry, account) {
-  const photos = Array.isArray(entry.photos) ? entry.photos.slice(0, 10) : [];
-  if (photos.length === 0) {
-    console.log(`Skipping "${entry.name}" — no photos attached.`);
+  const photoUrls = getRestaurantPhotoUrls(entry).slice(0, 10);
+  if (photoUrls.length === 0) {
+    console.log(`Skipping "${entry.name}" — no photos found in public/photos/${entry.id}/ or restaurants.json.`);
     return false;
   }
 
-  const publicUrls = photos.map((p) => resolvePublicPhotoUrl(p.url));
+  const publicUrls = photoUrls.map((url) => resolvePublicPhotoUrl(url));
   const caption = buildCaption(entry);
   const userSegment = encodeURIComponent(account.igUserId);
   let creationId;

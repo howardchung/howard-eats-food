@@ -8,10 +8,12 @@
  *   node scripts/import-google-photos.mjs "/path/to/Takeout/Google Photos" [options]
  *
  * Options:
- *   --dry-run             Print matched photos without copying files or editing restaurants.json
+ *   --dry-run                     Print matched photos without copying files or editing restaurants.json
+ *   --all                         Include restaurants that already have photos (default: only those without photos)
+ *   --restaurant=<id-or-name,...> Target specific restaurant IDs or names (comma-separated)
  *   --mode=either|both|location   Matching rule (default: both)
- *   --radius-km=0.5       GPS proximity radius in kilometers (default: 0.5)
- *   --date-buffer=1       Allowed +/- day difference for timezone shifts (default: 1)
+ *   --radius-km=0.5               GPS proximity radius in kilometers (default: 0.5)
+ *   --date-buffer=1               Allowed +/- day difference for timezone shifts (default: 1)
  */
 
 import fs from 'node:fs';
@@ -24,6 +26,8 @@ const SUPPORTED_EXT = /\.(jpe?g|png|webp)$/i;
 function parseArgs(argv) {
   let takeoutDir = '';
   let dryRun = false;
+  let includeAll = false;
+  let restaurantFilters = [];
   let mode = 'both';
   let radiusKm = 0.5;
   let dateBuffer = 1;
@@ -31,6 +35,15 @@ function parseArgs(argv) {
   for (const arg of argv) {
     if (arg === '--dry-run') {
       dryRun = true;
+    } else if (arg === '--all') {
+      includeAll = true;
+    } else if (arg.startsWith('--restaurant=')) {
+      const vals = arg
+        .slice('--restaurant='.length)
+        .split(',')
+        .map((v) => v.trim().toLowerCase())
+        .filter(Boolean);
+      restaurantFilters.push(...vals);
     } else if (arg.startsWith('--mode=')) {
       const val = arg.slice('--mode='.length);
       if (['both', 'either', 'location'].includes(val)) mode = val;
@@ -45,7 +58,24 @@ function parseArgs(argv) {
     }
   }
 
-  return { takeoutDir, dryRun, mode, radiusKm, dateBuffer };
+  return { takeoutDir, dryRun, includeAll, restaurantFilters, mode, radiusKm, dateBuffer };
+}
+
+function hasExistingPhotos(restaurant) {
+  const safeRestaurantDir = sanitizeSlug(restaurant.id, 'visit');
+  const dirPath = path.join(PUBLIC_PHOTOS_DIR, safeRestaurantDir);
+  if (fs.existsSync(dirPath)) {
+    const files = fs
+      .readdirSync(dirPath, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && SUPPORTED_EXT.test(entry.name));
+    if (files.length > 0) return true;
+  }
+  if (Array.isArray(restaurant.photos)) {
+    return restaurant.photos.some(
+      (p) => p && typeof p.url === 'string' && p.url.trim().startsWith('https://'),
+    );
+  }
+  return false;
 }
 
 function haversineKm(lat1, lng1, lat2, lng2) {
@@ -263,10 +293,11 @@ function sanitizeSlug(str, fallback) {
 }
 
 function main() {
-  const { takeoutDir, dryRun, mode, radiusKm, dateBuffer } = parseArgs(process.argv.slice(2));
+  const { takeoutDir, dryRun, includeAll, restaurantFilters, mode, radiusKm, dateBuffer } =
+    parseArgs(process.argv.slice(2));
   if (!takeoutDir) {
     console.error(
-      'Usage: node scripts/import-google-photos.mjs "/path/to/Takeout/Google Photos" [--dry-run] [--mode=both|either|location] [--radius-km=0.5] [--date-buffer=1]',
+      'Usage: node scripts/import-google-photos.mjs "/path/to/Takeout/Google Photos" [--dry-run] [--all] [--restaurant=id1,id2] [--mode=both|either|location] [--radius-km=0.5] [--date-buffer=1]',
     );
     process.exit(1);
   }
@@ -278,6 +309,29 @@ function main() {
   }
 
   const restaurants = JSON.parse(fs.readFileSync(RESTAURANTS_PATH, 'utf-8'));
+
+  let targetRestaurants = restaurants;
+  if (restaurantFilters.length > 0) {
+    targetRestaurants = restaurants.filter((r) =>
+      restaurantFilters.some(
+        (f) => r.id.toLowerCase().includes(f) || r.name.toLowerCase().includes(f),
+      ),
+    );
+  } else if (!includeAll) {
+    targetRestaurants = restaurants.filter((r) => !hasExistingPhotos(r));
+  }
+
+  if (targetRestaurants.length === 0) {
+    console.log('No matching restaurants to import photos for (all restaurants already have photos; pass --all to re-scan).');
+    return;
+  }
+
+  console.log(
+    `Targeting ${targetRestaurants.length} restaurant(s): ${targetRestaurants
+      .map((r) => `${r.name} (${r.id})`)
+      .join(', ')}`,
+  );
+
   const allFiles = walkFiles(resolvedTakeout);
 
   const sidecarMap = new Map();
@@ -309,6 +363,7 @@ function main() {
 
   let totalMatched = 0;
   let totalAdded = 0;
+  let jsonModified = false;
 
   for (const imgPath of imageFiles) {
     const dir = path.dirname(imgPath);
@@ -335,7 +390,7 @@ function main() {
     }
 
     let best = null;
-    for (const r of restaurants) {
+    for (const r of targetRestaurants) {
       const daysDiff = timestampMs !== null ? minDateDiffDays(timestampMs, r.visitDate) : null;
       const dateOk = daysDiff !== null && daysDiff <= dateBuffer;
       const distKm =
@@ -368,46 +423,53 @@ function main() {
     const safeRestaurantDir = sanitizeSlug(best.restaurant.id, 'visit');
     const ext = path.extname(name).toLowerCase() || '.jpg';
     const baseName = sanitizeSlug(path.basename(name, path.extname(name)), `photo-${totalMatched}`);
-    const destRelUrl = `/photos/${safeRestaurantDir}/${baseName}${ext}`;
-    const destDiskPath = path.join(PUBLIC_PHOTOS_DIR, safeRestaurantDir, `${baseName}${ext}`);
+    const filename = `${baseName}${ext}`;
+    const destDiskPath = path.join(PUBLIC_PHOTOS_DIR, safeRestaurantDir, filename);
 
-    const alreadyLinked = best.restaurant.photos.some(
-      (p) => p.url === destRelUrl || p.url.endsWith(`/${baseName}${ext}`),
-    );
+    const alreadyPresent = fs.existsSync(destDiskPath);
 
     const distLabel = best.distKm !== null ? `${Math.round(best.distKm * 1000)}m` : 'no-gps';
     console.log(
       `  [${best.restaurant.name}] ${name} (${best.reason}, ${distLabel})${
-        alreadyLinked ? ' — already linked, skipping' : ''
+        alreadyPresent ? ' — already in public/photos, skipping' : ''
       }`,
     );
 
-    if (alreadyLinked || dryRun) continue;
+    if (alreadyPresent || dryRun) continue;
 
     fs.mkdirSync(path.dirname(destDiskPath), { recursive: true });
     fs.copyFileSync(imgPath, destDiskPath);
 
-    best.restaurant.photos.push({
-      id: `${baseName}-${Date.now().toString(36)}`,
-      url: destRelUrl,
-      dishName:
-        sidecar?.description || path.basename(name, path.extname(name)).replace(/[_-]+/g, ' '),
-      caption: sidecar?.description || '',
-      uploadedAt: timestampMs ? new Date(timestampMs).toISOString() : new Date().toISOString(),
-    });
-    best.restaurant.updatedAt = new Date().toISOString();
+    const description = sidecar?.description?.trim() || '';
+    if (description) {
+      if (!Array.isArray(best.restaurant.photos)) {
+        best.restaurant.photos = [];
+      }
+      best.restaurant.photos.push({
+        file: filename,
+        caption: description,
+      });
+      best.restaurant.updatedAt = new Date().toISOString();
+      jsonModified = true;
+    }
     totalAdded += 1;
   }
 
   if (!dryRun && totalAdded > 0) {
-    fs.writeFileSync(RESTAURANTS_PATH, `${JSON.stringify(restaurants, null, 2)}\n`, 'utf-8');
-    console.log(
-      `\nImported ${totalAdded} new photo(s) into public/photos/ and updated src/data/restaurants.json.`,
-    );
+    if (jsonModified) {
+      fs.writeFileSync(RESTAURANTS_PATH, `${JSON.stringify(restaurants, null, 2)}\n`, 'utf-8');
+      console.log(
+        `\nImported ${totalAdded} new photo(s) into public/photos/ and saved photo captions to src/data/restaurants.json.`,
+      );
+    } else {
+      console.log(
+        `\nImported ${totalAdded} new photo(s) into public/photos/ (auto-discovered at build/dev time; no restaurants.json changes needed).`,
+      );
+    }
   } else if (dryRun) {
     console.log(`\nDry run complete. Found ${totalMatched} matching photo(s). Re-run without --dry-run to import.`);
   } else {
-    console.log(`\nNo new photos added (${totalMatched} matched, already linked).`);
+    console.log(`\nNo new photos added (${totalMatched} matched, already in public/photos).`);
   }
 }
 

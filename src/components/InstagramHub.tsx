@@ -37,6 +37,7 @@ interface InstagramHubProps {
   githubConfig: GitHubRepoConfig;
   githubRepoInfo: GitHubVerifyResult | null;
   githubConnected: boolean;
+  hasSavedGitHubToken: boolean;
   githubBusy: 'idle' | 'verifying' | 'committing' | 'pulling';
   lastGitHubCommit: LastGitHubCommit | null;
   githubError: string | null;
@@ -58,6 +59,7 @@ export function InstagramHub({
   githubConfig,
   githubRepoInfo,
   githubConnected,
+  hasSavedGitHubToken,
   githubBusy,
   lastGitHubCommit,
   githubError,
@@ -216,7 +218,7 @@ export function InstagramHub({
                   <p className="text-xs leading-relaxed text-[#57554F]">
                     Connect your repository with a fine-grained GitHub Personal Access Token scoped
                     only to this repo (<strong className="font-medium text-[#141413]">Contents: Read and write</strong>).
-                    Saved in this browser’s <code className="font-mono">localStorage</code> for
+                    The token is saved in this browser’s <code className="font-mono">localStorage</code> for
                     future publishes—never committed to GitHub or included in exported JSON.
                   </p>
 
@@ -285,12 +287,16 @@ export function InstagramHub({
                       <input
                         id="gh-pat"
                         type="password"
-                        required
+                        required={!hasSavedGitHubToken}
                         autoComplete="off"
                         spellCheck={false}
                         value={patInput}
                         onChange={(e) => setPatInput(e.target.value)}
-                        placeholder="github_pat_..."
+                        placeholder={
+                          hasSavedGitHubToken
+                            ? 'Saved token in browser (leave blank to reuse)'
+                            : 'github_pat_...'
+                        }
                         className="mt-1 w-full rounded-md border border-[#DCD8CE] bg-[#FAF9F6] px-3 py-2 font-mono text-xs text-[#141413] focus:border-[#141413] focus:bg-white focus:outline-none"
                       />
                     </div>
@@ -476,7 +482,7 @@ export function InstagramHub({
                   </button>
                 ) : (
                   <div className="flex items-center gap-2">
-                    <span>Discard local browser edits?</span>
+                    <span>Discard unsaved edits?</span>
                     <button
                       type="button"
                       onClick={() => {

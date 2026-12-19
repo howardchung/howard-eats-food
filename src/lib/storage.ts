@@ -1,9 +1,85 @@
+import directoryPhotos from 'virtual:restaurant-photos';
 import restaurantsData from '../data/restaurants.json';
-import type { AutoPublishSettings, RestaurantEntry } from '../types/restaurant';
+import type {
+  AutoPublishSettings,
+  RawRestaurantEntry,
+  RestaurantEntry,
+  RestaurantPhoto,
+  RestaurantPhotoOverride,
+} from '../types/restaurant';
 
-export const INITIAL_RESTAURANTS: RestaurantEntry[] = restaurantsData as RestaurantEntry[];
-const RESTAURANTS_KEY = 'hef_restaurants_v1';
-const SETTINGS_KEY = 'hef_ig_settings_v1';
+const REMOVED_PLACEHOLDER_PREFIX = '/src/assets/images/';
+
+function extractLocalFilename(
+  restaurantId: string,
+  entry: RestaurantPhotoOverride,
+): string | null {
+  if (typeof entry.file === 'string' && entry.file.trim()) {
+    return entry.file.trim().replace(/^\/+/, '');
+  }
+  const prefix = `/photos/${restaurantId}/`;
+  if (typeof entry.url === 'string' && entry.url.startsWith(prefix)) {
+    return entry.url.slice(prefix.length);
+  }
+  return null;
+}
+
+export function hydrateRestaurantEntry(raw: RawRestaurantEntry): RestaurantEntry {
+  const dirFiles = directoryPhotos[raw.id] ?? [];
+  const rawPhotos = Array.isArray(raw.photos) ? raw.photos : [];
+
+  const overridesByFile = new Map<string, RestaurantPhotoOverride>();
+  const externalPhotos: RestaurantPhoto[] = [];
+
+  for (const item of rawPhotos) {
+    if (!item || typeof item !== 'object') continue;
+    const localFilename = extractLocalFilename(raw.id, item);
+    if (localFilename) {
+      overridesByFile.set(localFilename.toLowerCase(), item);
+      continue;
+    }
+
+    if (
+      typeof item.url === 'string' &&
+      item.url.trim() &&
+      !item.url.startsWith(REMOVED_PLACEHOLDER_PREFIX)
+    ) {
+      externalPhotos.push({
+        id: item.id?.trim() || `${raw.id}/ext-${externalPhotos.length + 1}`,
+        url: item.url.trim(),
+        dishName: typeof item.dishName === 'string' ? item.dishName : '',
+        caption: typeof item.caption === 'string' ? item.caption : '',
+        uploadedAt: typeof item.uploadedAt === 'string' ? item.uploadedAt : '',
+      });
+    }
+  }
+
+  const mergedDirPhotos: RestaurantPhoto[] = dirFiles.map((filename) => {
+    const override = overridesByFile.get(filename.toLowerCase());
+    return {
+      id: override?.id?.trim() || `${raw.id}/${filename}`,
+      url: `/photos/${raw.id}/${filename}`,
+      dishName: typeof override?.dishName === 'string' ? override.dishName : '',
+      caption: typeof override?.caption === 'string' ? override.caption : '',
+      uploadedAt: typeof override?.uploadedAt === 'string' ? override.uploadedAt : '',
+    };
+  });
+
+  return {
+    ...raw,
+    photos: [...mergedDirPhotos, ...externalPhotos],
+    instagramPosts: Array.isArray(raw.instagramPosts) ? raw.instagramPosts : [],
+    standoutDishes: Array.isArray(raw.standoutDishes) ? raw.standoutDishes : [],
+  };
+}
+
+export function hydrateRestaurants(rawList: RawRestaurantEntry[]): RestaurantEntry[] {
+  return rawList.map(hydrateRestaurantEntry);
+}
+
+export const INITIAL_RESTAURANTS: RestaurantEntry[] = hydrateRestaurants(
+  restaurantsData as RawRestaurantEntry[],
+);
 
 export const DEFAULT_AUTO_PUBLISH_SETTINGS: AutoPublishSettings = {
   autoPublishOnSave: false,
@@ -11,91 +87,6 @@ export const DEFAULT_AUTO_PUBLISH_SETTINGS: AutoPublishSettings = {
   includeRatingInCaption: true,
   includeDateInCaption: true,
 };
-
-const REMOVED_PLACEHOLDER_PREFIX = '/src/assets/images/';
-const REMOVED_RESTAURANT_IDS = new Set(['husk-2025-09-18', 'ramie-2026-12-17']);
-
-const INITIAL_BY_ID = new Map(INITIAL_RESTAURANTS.map((r) => [r.id, r]));
-
-export function loadRestaurants(): RestaurantEntry[] {
-  if (typeof localStorage === 'undefined') return INITIAL_RESTAURANTS;
-  try {
-    const raw = localStorage.getItem(RESTAURANTS_KEY);
-    if (!raw) return INITIAL_RESTAURANTS;
-    const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed) || parsed.length === 0) return INITIAL_RESTAURANTS;
-    return (parsed as RestaurantEntry[])
-      .filter((entry) => !REMOVED_RESTAURANT_IDS.has(entry.id))
-      .map((entry) => {
-        const isOldArchipelago = entry.id === 'archipelago-2026-01-02';
-        const migratedId = isOldArchipelago ? 'archipelago-2026-02-13' : entry.id;
-        const migratedVisitDate =
-          isOldArchipelago && entry.visitDate === '2026-01-02'
-            ? '2026-02-13'
-            : entry.visitDate;
-        const migratedName =
-          entry.id === 'sai-sushi-2026-01-03' && entry.name === 'SAI Sushi'
-            ? 'SAI Sushi & Sake'
-            : entry.name;
-        const cleanedPhotos = Array.isArray(entry.photos)
-          ? entry.photos.filter(
-              (photo) =>
-                typeof photo?.url === 'string' &&
-                !photo.url.startsWith(REMOVED_PLACEHOLDER_PREFIX),
-            )
-          : [];
-        const repoMatch = INITIAL_BY_ID.get(migratedId);
-        return {
-          ...entry,
-          id: migratedId,
-          visitDate: migratedVisitDate,
-          name: migratedName,
-          coordinates: entry.coordinates ?? repoMatch?.coordinates,
-          photos: cleanedPhotos,
-        };
-      });
-  } catch {
-    return INITIAL_RESTAURANTS;
-  }
-}
-
-export function saveRestaurants(restaurants: RestaurantEntry[]): void {
-  try {
-    localStorage.setItem(RESTAURANTS_KEY, JSON.stringify(restaurants));
-  } catch (err) {
-    console.warn('Could not persist restaurants to localStorage:', err);
-  }
-}
-
-export function resetRestaurantsToRepo(): RestaurantEntry[] {
-  try {
-    localStorage.removeItem(RESTAURANTS_KEY);
-  } catch {
-    // Ignore storage removal errors
-  }
-  return INITIAL_RESTAURANTS;
-}
-
-export function loadAutoPublishSettings(): AutoPublishSettings {
-  try {
-    const raw = localStorage.getItem(SETTINGS_KEY);
-    if (!raw) return DEFAULT_AUTO_PUBLISH_SETTINGS;
-    return {
-      ...DEFAULT_AUTO_PUBLISH_SETTINGS,
-      ...(JSON.parse(raw) as Partial<AutoPublishSettings>),
-    };
-  } catch {
-    return DEFAULT_AUTO_PUBLISH_SETTINGS;
-  }
-}
-
-export function saveAutoPublishSettings(settings: AutoPublishSettings): void {
-  try {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-  } catch {
-    // Ignore storage quota issues for settings
-  }
-}
 
 export function formatVisitDate(isoDate: string): string {
   const parts = isoDate.split('-').map(Number);
@@ -182,7 +173,34 @@ export function buildInstagramCaption(
 }
 
 export function serializeRestaurantsJson(restaurants: RestaurantEntry[]): string {
-  return `${JSON.stringify(restaurants, null, 2)}\n`;
+  const minimal: RawRestaurantEntry[] = restaurants.map((restaurant) => {
+    const dirPrefix = `/photos/${restaurant.id}/`;
+    const serializedPhotos: RestaurantPhotoOverride[] = [];
+
+    for (const photo of restaurant.photos) {
+      const dishName = photo.dishName.trim();
+      const caption = photo.caption.trim();
+
+      if (photo.url.startsWith(dirPrefix)) {
+        if (!dishName && !caption) {
+          continue;
+        }
+        const override: RestaurantPhotoOverride = {
+          file: photo.url.slice(dirPrefix.length),
+        };
+        if (dishName) override.dishName = dishName;
+        if (caption) override.caption = caption;
+        serializedPhotos.push(override);
+      } else {
+        serializedPhotos.push(photo);
+      }
+    }
+
+    const { photos: _unused, ...rest } = restaurant;
+    return serializedPhotos.length > 0 ? { ...rest, photos: serializedPhotos } : rest;
+  });
+
+  return `${JSON.stringify(minimal, null, 2)}\n`;
 }
 
 export function downloadRestaurantsJson(restaurants: RestaurantEntry[]): void {

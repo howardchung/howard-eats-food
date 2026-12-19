@@ -1,7 +1,6 @@
-import type { RestaurantEntry } from '../types/restaurant';
-import { serializeRestaurantsJson } from './storage';
+import type { RawRestaurantEntry, RestaurantEntry } from '../types/restaurant';
+import { hydrateRestaurants, serializeRestaurantsJson } from './storage';
 
-const GITHUB_CONFIG_KEY = 'hef_github_repo_v1';
 const GITHUB_TOKEN_KEY = 'hef_github_pat_v1';
 const SAFE_SEGMENT = /^[a-zA-Z0-9._-]+$/;
 const SAFE_BRANCH = /^[a-zA-Z0-9._/-]+$/;
@@ -51,29 +50,6 @@ export const DEFAULT_GITHUB_CONFIG: GitHubRepoConfig = {
   repo: '',
   branch: 'main',
 };
-
-export function loadGitHubConfig(): GitHubRepoConfig {
-  try {
-    const raw = localStorage.getItem(GITHUB_CONFIG_KEY);
-    if (!raw) return DEFAULT_GITHUB_CONFIG;
-    const parsed = JSON.parse(raw) as Partial<GitHubRepoConfig>;
-    return {
-      owner: typeof parsed.owner === 'string' ? parsed.owner : '',
-      repo: typeof parsed.repo === 'string' ? parsed.repo : '',
-      branch: typeof parsed.branch === 'string' && parsed.branch.trim() ? parsed.branch : 'main',
-    };
-  } catch {
-    return DEFAULT_GITHUB_CONFIG;
-  }
-}
-
-export function saveGitHubConfig(config: GitHubRepoConfig): void {
-  try {
-    localStorage.setItem(GITHUB_CONFIG_KEY, JSON.stringify(config));
-  } catch {
-    // Ignore storage quota issues
-  }
-}
 
 export function loadGitHubToken(): string {
   try {
@@ -212,7 +188,7 @@ export async function pullRestaurantsFromGitHub(
   if (!Array.isArray(parsed)) {
     throw new Error('src/data/restaurants.json in GitHub is not a valid restaurant list.');
   }
-  return parsed as RestaurantEntry[];
+  return hydrateRestaurants(parsed as RawRestaurantEntry[]);
 }
 
 /**
@@ -263,9 +239,11 @@ export async function commitJournalToGitHub({
   let uploadedPhotoCount = 0;
 
   const updatedRestaurants: RestaurantEntry[] = [];
+  const repoRestaurants: RestaurantEntry[] = [];
   for (const restaurant of restaurants) {
     const safeRestaurantDir = sanitizePathSlug(restaurant.id, 'visit');
     const nextPhotos = [];
+    const repoPhotos = [];
 
     for (const photo of restaurant.photos) {
       const dataMatch = /^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(
@@ -299,9 +277,14 @@ export async function commitJournalToGitHub({
           ...photo,
           url: publicRawUrl,
         });
+        repoPhotos.push({
+          ...photo,
+          url: `/photos/${safeRestaurantDir}/${safePhotoName}.${rawExt}`,
+        });
         uploadedPhotoCount += 1;
       } else {
         nextPhotos.push(photo);
+        repoPhotos.push(photo);
       }
     }
 
@@ -309,10 +292,14 @@ export async function commitJournalToGitHub({
       ...restaurant,
       photos: nextPhotos,
     });
+    repoRestaurants.push({
+      ...restaurant,
+      photos: repoPhotos,
+    });
   }
 
   // 3. Create blob for updated src/data/restaurants.json
-  const jsonContent = serializeRestaurantsJson(updatedRestaurants);
+  const jsonContent = serializeRestaurantsJson(repoRestaurants);
   const jsonBlob = await githubRequest<{ sha: string }>(`${repoPath}/git/blobs`, token, {
     method: 'POST',
     body: {

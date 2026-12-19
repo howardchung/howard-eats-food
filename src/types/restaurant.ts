@@ -6,6 +6,25 @@ export interface RestaurantPhoto {
   uploadedAt: string;
 }
 
+/**
+ * Optional photo metadata entry stored in src/data/restaurants.json.
+ * Photos placed in public/photos/<restaurant-id>/ are auto-discovered at build/dev time;
+ * entries only need to be listed in JSON when specifying a custom dishName/caption
+ * or linking an external photo URL.
+ */
+export interface RestaurantPhotoOverride {
+  file?: string;
+  url?: string;
+  id?: string;
+  dishName?: string;
+  caption?: string;
+  uploadedAt?: string;
+}
+
+export type RawRestaurantEntry = Omit<RestaurantEntry, 'photos'> & {
+  photos?: RestaurantPhotoOverride[];
+};
+
 export interface InstagramPostRecord {
   mediaId: string;
   permalink: string;

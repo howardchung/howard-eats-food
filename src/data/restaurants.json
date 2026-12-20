@@ -13,11 +13,37 @@
     },
     "rating": 8.1,
     "summary": "Featured on Netflix's Chef's Table, everything here is cooked over a wood fire.",
-    "review": "It's pretty hypnotizing to watch the chefs here shovel coals in and out of the ovens, although the concept of cooking only over fire is probably more conceit than substance. I still had a great time, though, and particularly enjoyed the cod with pilpil sauce (the sauce is made from the fish itself). Kangaroo tail was a unique and novel experience (think oxtail). The dessert posset was also delightfully citrusy and fresh. The centerpiece item here (which I didn't try) is the 200-day dry-aged beef--but it's a $65AUD additional cost per person (and no, you can't share). The default option of the ribeye was tasty, but a fairly small portion.",
+    "review": "It's pretty hypnotizing to watch the chefs shovel coals in and out of the ovens, although the concept of cooking only over fire is probably more conceit than substance.\n\nI still had a great time, though, and particularly enjoyed the cod with pilpil sauce (the sauce is made from the fish itself). Kangaroo tail was a unique and novel experience (think oxtail). The dessert posset was delightfully citrusy and fresh.\n\nThe centerpiece item here (which I didn't try) is the 200-day dry-aged beef--but it's a $65AUD additional cost per person (and no, you can't share). The default option of the ribeye was tasty, but a fairly small portion.",
     "instagramPosts": [],
-    "updatedAt": "2026-12-19T11:50:49.484Z",
+    "updatedAt": "2026-12-20T08:27:28.349Z",
     "cuisineSubtype": "Wood-Fired Contemporary",
+    "coverPhotoUrl": "/photos/firedoor-2026-09-02/pxl_20260902_120514469.jpg",
+    "instagramPhotoUrls": [
+      "/photos/firedoor-2026-09-02/pxl_20260902_120514469.jpg",
+      "/photos/firedoor-2026-09-02/pxl_20260902_114455003.jpg",
+      "/photos/firedoor-2026-09-02/pxl_20260902_103838117.jpg",
+      "/photos/firedoor-2026-09-02/pxl_20260902_104009359.jpg",
+      "/photos/firedoor-2026-09-02/pxl_20260902_104035659.jpg",
+      "/photos/firedoor-2026-09-02/pxl_20260902_105348969.jpg",
+      "/photos/firedoor-2026-09-02/pxl_20260902_110807450.jpg",
+      "/photos/firedoor-2026-09-02/pxl_20260902_111303869.jpg",
+      "/photos/firedoor-2026-09-02/pxl_20260902_112350587.jpg",
+      "/photos/firedoor-2026-09-02/pxl_20260902_122731493.jpg",
+      "/photos/firedoor-2026-09-02/pxl_20260902_123308311.jpg",
+      "/photos/firedoor-2026-09-02/pxl_20260902_123744433.jpg"
+    ],
     "photos": [
+      {
+        "file": "pxl_20260902_120514469.jpg",
+        "dishName": "Westholme Ribeye & Charred Onion",
+        "caption": "Three medium-rare slices of wood-grilled Westholme ribeye served beside a charred half onion dressed with wild garlic."
+      },
+      {
+        "file": "pxl_20260902_114455003.jpg",
+        "dishName": "Murray Cod & Pil-Pil Sauce",
+        "caption": "Crisp, blistered-skin Murray cod plated on a green stoneware dish with creamy pil-pil sauce and grilled asparagus topped with nasturtium leaves.",
+        "standout": true
+      },
       {
         "file": "pxl_20260902_103838117.jpg",
         "dishName": "Firedoor Exterior Sign",
@@ -54,17 +80,6 @@
         "caption": "Charred bone-in kangaroo tail set in a pool of rich brown mole sauce, accompanied by a warm wattleseed flatbread in the background."
       },
       {
-        "file": "pxl_20260902_114455003.jpg",
-        "dishName": "Murray Cod & Pil-Pil Sauce",
-        "caption": "Crisp, blistered-skin Murray cod plated on a green stoneware dish with creamy pil-pil sauce and grilled asparagus topped with nasturtium leaves.",
-        "standout": true
-      },
-      {
-        "file": "pxl_20260902_120514469.jpg",
-        "dishName": "Westholme Ribeye & Charred Onion",
-        "caption": "Three medium-rare slices of wood-grilled Westholme ribeye served beside a charred half onion dressed with wild garlic."
-      },
-      {
         "file": "pxl_20260902_122731493.jpg",
         "dishName": "Passionfruit Posset & Granita",
         "caption": "Creamy passionfruit posset topped with bright poorman's orange granita and yellow marigold petals in a shallow speckled bowl.",
@@ -80,8 +95,7 @@
         "dishName": "Wood-Toasted Marshmallows",
         "caption": "Two golden, fire-blistered marshmallows skewered on dark metal rods stuck into a wooden log at the kitchen counter."
       }
-    ],
-    "coverPhotoUrl": "/photos/firedoor-2026-09-02/pxl_20260902_114455003.jpg"
+    ]
   },
   {
     "id": "towa-2026-07-26",
@@ -101,7 +115,14 @@
     "instagramPosts": [],
     "updatedAt": "2026-12-19T11:50:49.413Z",
     "cuisineSubtype": "Kaiseki",
+    "coverPhotoUrl": "/photos/towa-2026-07-26/pxl_20260727_022145718.jpg",
     "photos": [
+      {
+        "file": "pxl_20260727_022145718.jpg",
+        "dishName": "Seasonal Sashimi & Hokkaido Uni",
+        "caption": "Amberjack, bluefin akami, and horse mackerel sashimi arranged over crushed ice with a lacy tuile beside Hokkaido uni over savory egg custard.",
+        "standout": true
+      },
       {
         "file": "pxl_20260727_015856873.jpg",
         "dishName": "Towa Counter Place Setting",
@@ -116,12 +137,6 @@
         "file": "pxl_20260727_020701604.jpg",
         "dishName": "Chilled Somen with Young Sardines",
         "caption": "Chilled somen noodles in light dashi topped with simmered young sardines, glazed eggplant, greens, and toasted sesame in a cut-glass bowl."
-      },
-      {
-        "file": "pxl_20260727_022145718.jpg",
-        "dishName": "Seasonal Sashimi & Hokkaido Uni",
-        "caption": "Amberjack, bluefin akami, and horse mackerel sashimi arranged over crushed ice with a lacy tuile beside Hokkaido uni over savory egg custard.",
-        "standout": true
       },
       {
         "file": "pxl_20260727_023619959.jpg",
@@ -165,8 +180,7 @@
         "dishName": "Strawberry Soup & Black Sesame",
         "caption": "Vibrant fresh strawberry soup with matcha ice cream, black sesame paste, green grapes, mango, and translucent agar jelly cubes."
       }
-    ],
-    "coverPhotoUrl": "/photos/towa-2026-07-26/pxl_20260727_022145718.jpg"
+    ]
   },
   {
     "id": "atoma-2026-06-24",
@@ -186,7 +200,14 @@
     "instagramPosts": [],
     "updatedAt": "2026-12-19T11:50:49.377Z",
     "cuisineSubtype": "Pacific Northwest",
+    "coverPhotoUrl": "/photos/atoma-2026-06-24/pxl_20260624_033553680.jpg",
     "photos": [
+      {
+        "file": "pxl_20260624_033553680.jpg",
+        "dishName": "Halibut with Green Harissa",
+        "caption": "Roasted halibut coated in vibrant green harissa and served in a speckled bowl with wild morels, garlic dumplings, and fresh leaves.",
+        "standout": true
+      },
       {
         "file": "pxl_20260624_030633804.jpg",
         "dishName": "Rosette Cookie & Radish Cake",
@@ -208,18 +229,11 @@
         "caption": "Two golden, hole-studded crumpets served on a ceramic plate with a butter knife and a small dish of cultured butter with an amber center."
       },
       {
-        "file": "pxl_20260624_033553680.jpg",
-        "dishName": "Halibut with Green Harissa",
-        "caption": "Roasted halibut coated in vibrant green harissa and served in a speckled bowl with wild morels, garlic dumplings, and fresh leaves.",
-        "standout": true
-      },
-      {
         "file": "pxl_20260624_035533577.jpg",
         "dishName": "Swirled Fruit Ice Cream",
         "caption": "Two scoops of creamy ice cream swirled with pink fruit compote in a handmade ceramic bowl."
       }
-    ],
-    "coverPhotoUrl": "/photos/atoma-2026-06-24/pxl_20260624_033553680.jpg"
+    ]
   },
   {
     "id": "septime-2026-03-23",
@@ -239,7 +253,13 @@
     "instagramPosts": [],
     "updatedAt": "2026-03-26T14:30:00Z",
     "cuisineSubtype": "Neo-Bistro",
+    "coverPhotoUrl": "/photos/septime-2026-03-23/pxl_20260323_205713707.jpg",
     "photos": [
+      {
+        "file": "pxl_20260323_205713707.jpg",
+        "dishName": "Milk-Fed Lamb, Harissa & Spelt",
+        "caption": "Two rosy milk-fed lamb chops with jus and spiced harissa paired with a wooden bowl of spelt broth topped with fresh cilantro."
+      },
       {
         "file": "pxl_20260323_191630219.jpg",
         "dishName": "Smoked Onion & Root Broth",
@@ -253,7 +273,8 @@
       {
         "file": "pxl_20260323_194523798.jpg",
         "dishName": "Scallop & Tokyo Turnip Crudo",
-        "caption": "Sliced raw scallops layered beneath paper-thin Tokyo turnip rounds in vibrant green horseradish oil."
+        "caption": "Sliced raw scallops layered beneath paper-thin Tokyo turnip rounds in vibrant green horseradish oil.",
+        "standout": true
       },
       {
         "file": "pxl_20260323_194527401.jpg",
@@ -268,7 +289,8 @@
       {
         "file": "pxl_20260323_195757036.jpg",
         "dishName": "Spring Greens & Confit Egg Yolk",
-        "caption": "Sautéed seasonal greens in barigoule broth crowned with a glossy confit egg yolk and grated cured yolk in a stone bowl."
+        "caption": "Sautéed seasonal greens in barigoule broth crowned with a glossy confit egg yolk and grated cured yolk in a stone bowl.",
+        "standout": true
       },
       {
         "file": "pxl_20260323_202133667.jpg",
@@ -284,12 +306,6 @@
         "file": "pxl_20260323_203837906.jpg",
         "dishName": "Braised Endive, Savagnin & Truffle",
         "caption": "Caramelized braised endive resting in frothy savagnin wine sauce studded with pear and black truffle on a pewter plate.",
-        "standout": true
-      },
-      {
-        "file": "pxl_20260323_205713707.jpg",
-        "dishName": "Milk-Fed Lamb, Harissa & Spelt",
-        "caption": "Two rosy milk-fed lamb chops with jus and spiced harissa paired with a wooden bowl of spelt broth topped with fresh cilantro.",
         "standout": true
       },
       {
@@ -317,8 +333,7 @@
         "dishName": "Septime Printemps Tasting Menu",
         "caption": "Printed Septime spring dinner menu stamped March 23, 2026 resting on a warm wooden table."
       }
-    ],
-    "coverPhotoUrl": "/photos/septime-2026-03-23/pxl_20260323_205713707.jpg"
+    ]
   },
   {
     "id": "archipelago-2026-02-13",
@@ -338,11 +353,19 @@
     "instagramPosts": [],
     "updatedAt": "2026-12-19T11:50:49.340Z",
     "cuisineSubtype": "Filipino Tasting",
+    "coverPhotoUrl": "/photos/archipelago-2026-02-13/pxl_20260214_051653431.jpg",
     "photos": [
+      {
+        "file": "pxl_20260214_051653431.jpg",
+        "dishName": "Alaskan Singing Pink Scallops",
+        "caption": "Two raw Alaskan singing pink scallops served in their shells on evergreen sprigs with adobong dilaw potato mousse, herb oil, and fried dulse.",
+        "standout": true
+      },
       {
         "file": "pxl_20260214_045342580.jpg",
         "dishName": "Pandesal & Tinola Broth",
-        "caption": "A single golden pandesal roll plated on dark stoneware with a smear of cultured butter alongside a small glass mug of tinola broth."
+        "caption": "A single golden pandesal roll plated on dark stoneware with a smear of cultured butter alongside a small glass mug of tinola broth.",
+        "standout": true
       },
       {
         "file": "pxl_20260214_045830266.jpg",
@@ -353,12 +376,6 @@
         "file": "pxl_20260214_051007056.jpg",
         "dishName": "Bagoong Puto & Black Wild Rice",
         "caption": "A glazed wedge of black wild rice cake garnished with herbs and plated beside bagoong puto sauce and parsnip sour cream."
-      },
-      {
-        "file": "pxl_20260214_051653431.jpg",
-        "dishName": "Alaskan Singing Pink Scallops",
-        "caption": "Two raw Alaskan singing pink scallops served in their shells on evergreen sprigs with adobong dilaw potato mousse, herb oil, and fried dulse.",
-        "standout": true
       },
       {
         "file": "pxl_20260214_053209449.jpg",
@@ -411,8 +428,7 @@
         "dishName": "Take-Home Spiced Pandesal",
         "caption": "Close-up of a cinnamon-dusted take-home roll nestled in patterned tissue paper inside a quote-lined keepsake box."
       }
-    ],
-    "coverPhotoUrl": "/photos/archipelago-2026-02-13/pxl_20260214_051653431.jpg"
+    ]
   },
   {
     "id": "sai-sushi-2026-01-10",
@@ -432,7 +448,14 @@
     "instagramPosts": [],
     "updatedAt": "2026-01-03T20:00:00Z",
     "cuisineSubtype": "Edomae Omakase",
+    "coverPhotoUrl": "/photos/sai-sushi-2026-01-10/pxl_20260111_040030311.jpg",
     "photos": [
+      {
+        "file": "pxl_20260111_040030311.jpg",
+        "dishName": "Gindara Kasuzuke (Black Cod)",
+        "caption": "Sake-lees marinated black cod grilled and served over sliced lemon and squash on a small wire rack beside a dish of spinach with macadamia nuts and sesame.",
+        "standout": true
+      },
       {
         "file": "pxl_20260111_033724257.jpg",
         "dishName": "January 2026 Omakase Menu",
@@ -447,11 +470,6 @@
         "file": "pxl_20260111_035306067.jpg",
         "dishName": "Seasonal Small Sashimi Course",
         "caption": "Crescent-shaped dark ceramic bowl holding thick-cut seasonal sashimi with fresh Shizuoka wasabi, radish, cucumber, shiso leaf, lemon, and house sashimi sauce."
-      },
-      {
-        "file": "pxl_20260111_040030311.jpg",
-        "dishName": "Gindara Kasuzuke (Black Cod)",
-        "caption": "Sake-lees marinated black cod grilled and served over sliced lemon and squash on a small wire rack beside a dish of spinach with macadamia nuts and sesame."
       },
       {
         "file": "pxl_20260111_040718389.jpg",
@@ -471,8 +489,7 @@
       {
         "file": "pxl_20260111_041819852.jpg",
         "dishName": "Isaki (Threeline Grunt) Nigiri",
-        "caption": "Glossy slice of threeline grunt over aged red-vinegar shari finished with a dab of dark savory condiment.",
-        "standout": true
+        "caption": "Glossy slice of threeline grunt over aged red-vinegar shari finished with a dab of dark savory condiment."
       },
       {
         "file": "pxl_20260111_042037180.jpg",
@@ -507,7 +524,8 @@
       {
         "file": "pxl_20260111_044309389.jpg",
         "dishName": "Toro (Fatty Tuna) Nigiri",
-        "caption": "Deeply scored, marbled bluefin fatty tuna draped over red-vinegar shari with a light brush of soy glaze on a pale celadon plate."
+        "caption": "Deeply scored, marbled bluefin fatty tuna draped over red-vinegar shari with a light brush of soy glaze on a pale celadon plate.",
+        "standout": true
       },
       {
         "file": "pxl_20260111_044821448.jpg",
@@ -534,8 +552,7 @@
         "dishName": "Vanilla Ice Cream",
         "caption": "Scoop of creamy vanilla ice cream topped with whipped cream served in a small clear glass bowl with a silver spoon."
       }
-    ],
-    "coverPhotoUrl": "/photos/sai-sushi-2026-01-10/pxl_20260111_040030311.jpg"
+    ]
   },
   {
     "id": "taneda-2025-09-26",
@@ -555,7 +572,14 @@
     "instagramPosts": [],
     "updatedAt": "2026-12-19T11:50:49.209Z",
     "cuisineSubtype": "Kaiseki / Edomae Omakase",
+    "coverPhotoUrl": "/photos/taneda-2025-09-26/pxl_20250927_040631938.jpg",
     "photos": [
+      {
+        "file": "pxl_20250927_040631938.jpg",
+        "dishName": "Blowtorched Otoro with Applesauce",
+        "caption": "Richly marbled fatty tuna nigiri charred with a blowtorch and topped with a bright golden dab of applesauce.",
+        "standout": true
+      },
       {
         "file": "pxl_20250927_024344630.jpg",
         "dishName": "Taneda Exterior & Entrance",
@@ -650,12 +674,6 @@
         "caption": "Deep ruby-red soy-marinated lean bluefin tuna nigiri with delicate scoring on a dark textured ceramic slate."
       },
       {
-        "file": "pxl_20250927_040631938.jpg",
-        "dishName": "Blowtorched Otoro with Applesauce",
-        "caption": "Richly marbled fatty tuna nigiri charred with a blowtorch and topped with a bright golden dab of applesauce.",
-        "standout": true
-      },
-      {
         "file": "pxl_20250927_040842898.jpg",
         "dishName": "Seared Wagyu & Tempura Roll",
         "caption": "Rosy medium-rare slices of seared wagyu beef plated beside a crisp glazed tempura roll on a blue-brushed ceramic dish."
@@ -681,8 +699,7 @@
         "caption": "Halved fresh fig enveloped in sweet red bean paste and delicate thin white mochi on a crackle-glazed teal ceramic plate with a dessert fork.",
         "standout": true
       }
-    ],
-    "coverPhotoUrl": "/photos/taneda-2025-09-26/pxl_20250927_040631938.jpg"
+    ]
   },
   {
     "id": "sushi-kashiba-2024-01-20",
@@ -698,11 +715,17 @@
     },
     "rating": 8.7,
     "summary": "Shiro Kashiba’s Pike Place institution celebrating Puget Sound shellfish and classic Edomae craft.",
-    "review": "Shiro is a Seattle legend whose legacy will live on for generations in the form of multiple omakase options in Seattle's dining scene. But this is the one that (as of 2024) he's still occasionally working at. Perched overlooking Pike Place Market, you'll find local geoduck, spot prawn, and black cod alongside classic Japanese fish. I personally didn't care too much for the geoduck (it's pretty chewy), but enjoyed most of the other nigiri pieces.",
+    "review": "Shiro is a Seattle legend whose legacy will live on for generations in the form of multiple omakase options in Seattle's dining scene. But this is the one that (as of 2024) he's still occasionally working at. Perched overlooking Pike Place Market, you'll find local geoduck, spot prawn, and black cod shine alongside classic Japanese fish. I personally didn't care too much for the geoduck (it's pretty chewy), but enjoyed most of the other nigiri pieces.",
     "instagramPosts": [],
     "updatedAt": "2026-12-19T11:50:48.705Z",
     "cuisineSubtype": "Edomae Omakase",
+    "coverPhotoUrl": "/photos/sushi-kashiba-2024-01-20/pxl_20240120_041807069.jpg",
     "photos": [
+      {
+        "file": "pxl_20240120_041807069.jpg",
+        "dishName": "Sea Urchin Gunkan Maki",
+        "caption": "Generous golden-orange uni nestled in crisp nori gunkan maki and topped with freshly grated wasabi."
+      },
       {
         "file": "pxl_20240120_033435192.jpg",
         "dishName": "King Salmon Nigiri",
@@ -746,11 +769,6 @@
         "standout": true
       },
       {
-        "file": "pxl_20240120_041807069.jpg",
-        "dishName": "Sea Urchin Gunkan Maki",
-        "caption": "Generous golden-orange uni nestled in crisp nori gunkan maki and topped with freshly grated wasabi."
-      },
-      {
         "file": "pxl_20240120_042753747.jpg",
         "dishName": "Torched Mackerel Nigiri",
         "caption": "Finely scored silver-skinned mackerel nigiri lightly seared to a smoky golden sheen on a dark slate plate."
@@ -765,8 +783,7 @@
         "dishName": "Tamago & Glazed Anago Nigiri",
         "caption": "Closing duo of golden castella-style Japanese omelette alongside broiled saltwater eel nigiri glazed with sweet tare and sesame seeds."
       }
-    ],
-    "coverPhotoUrl": "/photos/sushi-kashiba-2024-01-20/pxl_20240120_041807069.jpg"
+    ]
   },
   {
     "id": "canlis-2023-03-17",
@@ -782,11 +799,17 @@
     },
     "rating": 8.5,
     "summary": "Exceptional Pacific Northwest hospitality in a stunningly-placed overlook above Lake Union.",
-    "review": "Canlis is particularly notable for their service, from the immediate direction to the restroom if you get up from your seat, to the carefully warmed jacket they'll hand back to you at the end of the night as you get back into the car the valet magically remembers is yours. Food: The Canlis salid is the mainstay of the menu, although in my opinion it's a bit too large for comfortable finishing. Chef Aisha Ibrahim (the first Filipina and female chef in the restaurant's history) brings a Asian touch to the classic menu.",
+    "review": "Canlis is particularly notable for their service, from the immediate direction to the restroom if you get up from your seat, to the carefully warmed jacket they'll hand back to you at the end of the night as you get back into the valet-driven car that they don't need any ticketing system for. Food: The Canlis salid is the mainstay of the menu, although in my opinion it's a bit too large for comfortable finishing. Chef Aisha Ibrahim (the first Filipina and female chef in the restaurant's history) brings a Asian touch to the classic menu.",
     "instagramPosts": [],
     "updatedAt": "2026-12-19T11:50:48.975Z",
     "cuisineSubtype": "Pacific Northwest Fine Dining",
+    "coverPhotoUrl": "/photos/canlis-2023-03-17/pxl_20230318_054416253.jpg",
     "photos": [
+      {
+        "file": "pxl_20230318_054416253.jpg",
+        "dishName": "Rye Bread & Cultured Butter",
+        "caption": "A dark, flaky-salt-topped rye boule scored into quarters and served on black stoneware with butter, a dark reduction, and sea salt."
+      },
       {
         "file": "pxl_20230318_053348376.jpg",
         "dishName": "Chilled Soup with Herb Powder",
@@ -796,11 +819,6 @@
         "file": "pxl_20230318_054407285.jpg",
         "dishName": "Canlis Salad",
         "caption": "The signature Canlis Salad of crisp romaine, cherry tomatoes, bacon, mint, croutons, and grated Romano cheese in a white stoneware bowl."
-      },
-      {
-        "file": "pxl_20230318_054416253.jpg",
-        "dishName": "Rye Bread & Cultured Butter",
-        "caption": "A dark, flaky-salt-topped rye boule scored into quarters and served on black stoneware with butter, a dark reduction, and sea salt."
       },
       {
         "file": "pxl_20230318_054518244.jpg",
@@ -828,7 +846,6 @@
         "dishName": "Spiced Ice Cream & Poached Pear",
         "caption": "A quenelle of tan ice cream dusted with crumble alongside a curved ribbon of poached fruit on a textured dark stoneware plate."
       }
-    ],
-    "coverPhotoUrl": "/photos/canlis-2023-03-17/pxl_20230318_054416253.jpg"
+    ]
   }
 ]

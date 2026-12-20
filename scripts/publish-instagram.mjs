@@ -33,26 +33,52 @@ function getRestaurantPhotoUrls(entry) {
     }
   }
 
-  if (Array.isArray(entry.instagramPhotoUrls) && entry.instagramPhotoUrls.length > 0) {
-    const availableSet = new Set(discoveredUrls);
-    const seen = new Set();
-    const selected = [];
-    for (const rawUrl of entry.instagramPhotoUrls) {
-      if (typeof rawUrl !== 'string') continue;
-      const trimmed = rawUrl.trim();
-      if (!trimmed || seen.has(trimmed)) continue;
-      if (availableSet.has(trimmed) || trimmed.startsWith('https://')) {
-        seen.add(trimmed);
-        selected.push(trimmed);
-        if (selected.length >= MAX_INSTAGRAM_PHOTOS) break;
-      }
-    }
-    if (selected.length > 0) {
-      return selected;
+  const excludedSet = new Set(
+    Array.isArray(entry.instagramExcludedPhotoUrls)
+      ? entry.instagramExcludedPhotoUrls
+          .filter((u) => typeof u === 'string')
+          .map((u) => u.trim())
+          .filter(Boolean)
+      : [],
+  );
+
+  const includedUrls = discoveredUrls.filter((url) => !excludedSet.has(url));
+
+  const coverUrl =
+    typeof entry.coverPhotoUrl === 'string' && entry.coverPhotoUrl.trim()
+      ? entry.coverPhotoUrl.trim()
+      : null;
+  if (coverUrl && !excludedSet.has(coverUrl)) {
+    const coverIdx = includedUrls.indexOf(coverUrl);
+    if (coverIdx > 0) {
+      includedUrls.splice(coverIdx, 1);
+      includedUrls.unshift(coverUrl);
     }
   }
 
-  return discoveredUrls.slice(0, MAX_INSTAGRAM_PHOTOS);
+  if (Array.isArray(entry.instagramPhotoUrls) && entry.instagramPhotoUrls.length > 0) {
+    const availableSet = new Set(includedUrls);
+    const seen = new Set();
+    const ordered = [];
+    for (const rawUrl of entry.instagramPhotoUrls) {
+      if (typeof rawUrl !== 'string') continue;
+      const trimmed = rawUrl.trim();
+      if (!trimmed || seen.has(trimmed) || excludedSet.has(trimmed)) continue;
+      if (availableSet.has(trimmed) || trimmed.startsWith('https://')) {
+        seen.add(trimmed);
+        ordered.push(trimmed);
+      }
+    }
+    for (const url of includedUrls) {
+      if (!seen.has(url)) {
+        seen.add(url);
+        ordered.push(url);
+      }
+    }
+    return ordered;
+  }
+
+  return includedUrls;
 }
 
 const accessToken = process.env.INSTAGRAM_ACCESS_TOKEN?.trim();
@@ -206,10 +232,16 @@ async function resolveAccount() {
 }
 
 async function publishRestaurant(entry, account) {
-  const photoUrls = getRestaurantPhotoUrls(entry).slice(0, MAX_INSTAGRAM_PHOTOS);
+  const photoUrls = getRestaurantPhotoUrls(entry);
   if (photoUrls.length === 0) {
-    console.log(`Skipping "${entry.name}" — no photos found in public/photos/${entry.id}/ or restaurants.json.`);
+    console.log(`Skipping "${entry.name}" — no included photos found for Instagram.`);
     return false;
+  }
+  if (photoUrls.length > MAX_INSTAGRAM_PHOTOS) {
+    const excess = photoUrls.length - MAX_INSTAGRAM_PHOTOS;
+    throw new Error(
+      `Cannot publish "${entry.name}" — ${photoUrls.length} photos are included for Instagram (max ${MAX_INSTAGRAM_PHOTOS}). Exclude at least ${excess} photo${excess === 1 ? '' : 's'} on /tools first.`,
+    );
   }
 
   const publicUrls = photoUrls.map((url) => resolvePublicPhotoUrl(url));

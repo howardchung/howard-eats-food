@@ -2,6 +2,7 @@ import type { RawRestaurantEntry, RestaurantEntry } from '../types/restaurant';
 import { hydrateRestaurants, serializeRestaurantsJson } from './storage';
 
 const GITHUB_TOKEN_KEY = 'hef_github_pat_v1';
+const GITHUB_CONFIG_KEY = 'hef_github_config_v1';
 const SAFE_SEGMENT = /^[a-zA-Z0-9._-]+$/;
 const SAFE_BRANCH = /^[a-zA-Z0-9._/-]+$/;
 
@@ -47,9 +48,48 @@ export function countInlinePhotos(restaurants: RestaurantEntry[]): number {
 
 export const DEFAULT_GITHUB_CONFIG: GitHubRepoConfig = {
   owner: 'howardchung',
-  repo: '',
+  repo: 'howard-eats-food',
   branch: 'main',
 };
+
+export function loadGitHubConfig(): GitHubRepoConfig {
+  try {
+    const raw = localStorage.getItem(GITHUB_CONFIG_KEY);
+    if (!raw) return DEFAULT_GITHUB_CONFIG;
+    const parsed = JSON.parse(raw) as Partial<GitHubRepoConfig>;
+    return {
+      owner:
+        typeof parsed.owner === 'string' && parsed.owner.trim()
+          ? parsed.owner.trim()
+          : DEFAULT_GITHUB_CONFIG.owner,
+      repo:
+        typeof parsed.repo === 'string' && parsed.repo.trim()
+          ? parsed.repo.trim()
+          : DEFAULT_GITHUB_CONFIG.repo,
+      branch:
+        typeof parsed.branch === 'string' && parsed.branch.trim()
+          ? parsed.branch.trim()
+          : DEFAULT_GITHUB_CONFIG.branch,
+    };
+  } catch {
+    return DEFAULT_GITHUB_CONFIG;
+  }
+}
+
+export function saveGitHubConfig(config: GitHubRepoConfig): void {
+  try {
+    localStorage.setItem(
+      GITHUB_CONFIG_KEY,
+      JSON.stringify({
+        owner: config.owner.trim(),
+        repo: config.repo.trim(),
+        branch: config.branch.trim() || 'main',
+      }),
+    );
+  } catch {
+    // Ignore storage quota issues
+  }
+}
 
 export function loadGitHubToken(): string {
   try {
@@ -78,6 +118,64 @@ export function clearGitHubToken(): void {
     localStorage.removeItem(GITHUB_TOKEN_KEY);
   } catch {
     // Ignore storage errors
+  }
+}
+
+const URL_TOKEN_KEYS = ['token', 'pat', 'github_token', 'gh_token'] as const;
+
+/**
+ * Reads a GitHub PAT from the URL query string (?token=...) or hash (#token=...),
+ * persists it to localStorage, and strips it from the address bar via replaceState.
+ */
+export function extractGitHubTokenFromUrl(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    const url = new URL(window.location.href);
+    let foundToken = '';
+    let urlChanged = false;
+
+    // 1. Check query params (?token=..., ?pat=..., ?github_token=..., ?gh_token=...)
+    for (const key of URL_TOKEN_KEYS) {
+      const value = url.searchParams.get(key)?.trim();
+      if (value) {
+        if (!foundToken) foundToken = value;
+        url.searchParams.delete(key);
+        urlChanged = true;
+      }
+    }
+
+    // 2. Check hash fragment (#token=..., #pat=..., etc. — never sent to server)
+    if (url.hash && url.hash.includes('=')) {
+      const rawHash = url.hash.slice(1);
+      const hashParams = new URLSearchParams(rawHash);
+      let hashChanged = false;
+      for (const key of URL_TOKEN_KEYS) {
+        const value = hashParams.get(key)?.trim();
+        if (value) {
+          if (!foundToken) foundToken = value;
+          hashParams.delete(key);
+          hashChanged = true;
+        }
+      }
+      if (hashChanged) {
+        const nextHash = hashParams.toString();
+        url.hash = nextHash ? `#${nextHash}` : '';
+        urlChanged = true;
+      }
+    }
+
+    if (urlChanged) {
+      const cleaned = `${url.pathname}${url.search}${url.hash}`;
+      window.history.replaceState({}, '', cleaned || '/');
+    }
+
+    if (foundToken) {
+      saveGitHubToken(foundToken);
+    }
+
+    return foundToken;
+  } catch {
+    return '';
   }
 }
 
@@ -292,22 +390,38 @@ export async function commitJournalToGitHub({
       }
     }
 
+    const nextCoverUrl = restaurant.coverPhotoUrl
+      ? (urlRemap.get(restaurant.coverPhotoUrl)?.nextUrl ?? restaurant.coverPhotoUrl)
+      : undefined;
+    const repoCoverUrl = restaurant.coverPhotoUrl
+      ? (urlRemap.get(restaurant.coverPhotoUrl)?.repoUrl ?? restaurant.coverPhotoUrl)
+      : undefined;
     const nextSelectedUrls = Array.isArray(restaurant.instagramPhotoUrls)
       ? restaurant.instagramPhotoUrls.map((u) => urlRemap.get(u)?.nextUrl ?? u)
       : undefined;
     const repoSelectedUrls = Array.isArray(restaurant.instagramPhotoUrls)
       ? restaurant.instagramPhotoUrls.map((u) => urlRemap.get(u)?.repoUrl ?? u)
       : undefined;
+    const nextExcludedUrls = Array.isArray(restaurant.instagramExcludedPhotoUrls)
+      ? restaurant.instagramExcludedPhotoUrls.map((u) => urlRemap.get(u)?.nextUrl ?? u)
+      : undefined;
+    const repoExcludedUrls = Array.isArray(restaurant.instagramExcludedPhotoUrls)
+      ? restaurant.instagramExcludedPhotoUrls.map((u) => urlRemap.get(u)?.repoUrl ?? u)
+      : undefined;
 
     updatedRestaurants.push({
       ...restaurant,
       photos: nextPhotos,
+      ...(nextCoverUrl ? { coverPhotoUrl: nextCoverUrl } : {}),
       ...(nextSelectedUrls ? { instagramPhotoUrls: nextSelectedUrls } : {}),
+      ...(nextExcludedUrls ? { instagramExcludedPhotoUrls: nextExcludedUrls } : {}),
     });
     repoRestaurants.push({
       ...restaurant,
       photos: repoPhotos,
+      ...(repoCoverUrl ? { coverPhotoUrl: repoCoverUrl } : {}),
       ...(repoSelectedUrls ? { instagramPhotoUrls: repoSelectedUrls } : {}),
+      ...(repoExcludedUrls ? { instagramExcludedPhotoUrls: repoExcludedUrls } : {}),
     });
   }
 

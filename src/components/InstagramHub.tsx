@@ -25,17 +25,21 @@ import {
   type LastGitHubCommit,
 } from '../lib/github';
 import {
+  MAX_INSTAGRAM_PHOTOS,
   downloadRestaurantsJson,
   formatVisitDate,
+  getInstagramExcessPhotoCount,
   isGitHubPublishableUrl,
   resolveSelectedInstagramPhotos,
   serializeRestaurantsJson,
 } from '../lib/storage';
+import { RestaurantEditor, type EditorSubTab } from './RestaurantEditor';
 
 interface InstagramHubProps {
   settings: AutoPublishSettings;
   onUpdateSettings: (next: AutoPublishSettings) => void;
   restaurants: RestaurantEntry[];
+  selectedRestaurantId: string | null;
   githubConfig: GitHubRepoConfig;
   githubRepoInfo: GitHubVerifyResult | null;
   githubConnected: boolean;
@@ -46,19 +50,26 @@ interface InstagramHubProps {
   onUpdateGitHubConfig: (next: GitHubRepoConfig) => void;
   onConnectGitHub: (config: GitHubRepoConfig, token: string) => Promise<boolean>;
   onDisconnectGitHub: () => void;
-  onCommitToGitHub: (commitMessage?: string) => Promise<boolean>;
+  onCommitToGitHub: (
+    commitMessage?: string,
+    overrideEntry?: RestaurantEntry,
+  ) => Promise<boolean>;
   onPullFromGitHub: () => Promise<boolean>;
   onAddRestaurant: () => void;
   onOpenGooglePhotosImport: () => void;
   onToggleQueue: (restaurant: RestaurantEntry, queued: boolean) => void;
   onResetToRepo: () => void;
-  onOpenRestaurantForPublish: (restaurant: RestaurantEntry) => void;
+  onSelectRestaurant: (restaurantId: string) => void;
+  onUpdateRestaurant: (updated: RestaurantEntry) => void;
+  onDeleteRestaurant: (id: string) => void;
+  onViewRestaurant: (restaurantId: string) => void;
 }
 
 export function InstagramHub({
   settings,
   onUpdateSettings,
   restaurants,
+  selectedRestaurantId,
   githubConfig,
   githubRepoInfo,
   githubConnected,
@@ -75,13 +86,29 @@ export function InstagramHub({
   onOpenGooglePhotosImport,
   onToggleQueue,
   onResetToRepo,
-  onOpenRestaurantForPublish,
+  onSelectRestaurant,
+  onUpdateRestaurant,
+  onDeleteRestaurant,
+  onViewRestaurant,
 }: InstagramHubProps) {
   const [copiedJson, setCopiedJson] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [patInput, setPatInput] = useState('');
   const [commitMessage, setCommitMessage] = useState('');
   const [pullSuccess, setPullSuccess] = useState(false);
+  const [editorSubTab, setEditorSubTab] = useState<EditorSubTab>('details');
+
+  const githubRepoLabel = githubRepoInfo
+    ? `${githubRepoInfo.fullName} (${githubConfig.branch})`
+    : null;
+
+  const openInEditor = (restaurant: RestaurantEntry, tab: EditorSubTab) => {
+    onSelectRestaurant(restaurant.id);
+    setEditorSubTab(tab);
+    window.setTimeout(() => {
+      document.getElementById('restaurant-editor')?.scrollIntoView({ behavior: 'smooth' });
+    }, 30);
+  };
 
   const queuedRestaurants = restaurants.filter((r) => r.publishToInstagram === true);
   const pendingInlinePhotoCount = countInlinePhotos(restaurants);
@@ -207,6 +234,27 @@ export function InstagramHub({
               )}
             </button>
           </div>
+        </div>
+
+        <div className="mt-10">
+          <RestaurantEditor
+            restaurants={restaurants}
+            selectedRestaurantId={selectedRestaurantId}
+            activeSubTab={editorSubTab}
+            autoPublishSettings={settings}
+            githubConnected={githubConnected}
+            githubRepoLabel={githubRepoLabel}
+            githubCommitting={githubBusy === 'committing'}
+            lastGitHubCommit={lastGitHubCommit}
+            githubError={githubError}
+            onSelectRestaurant={onSelectRestaurant}
+            onChangeSubTab={setEditorSubTab}
+            onUpdate={onUpdateRestaurant}
+            onDelete={onDeleteRestaurant}
+            onCommitToGitHub={onCommitToGitHub}
+            onExportJson={() => downloadRestaurantsJson(restaurants)}
+            onViewPublicPage={onViewRestaurant}
+          />
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -639,14 +687,15 @@ export function InstagramHub({
 
               {queuedRestaurants.length === 0 ? (
                 <p className="mt-4 border-t border-[#242320] pt-4 text-sm text-[#9B968C]">
-                  No restaurants queued right now. Open any restaurant’s{' '}
-                  <strong className="font-medium text-[#F3F1EC]">Publish to IG</strong> tab or pick
-                  one below.
+                  No restaurants queued right now. Open the{' '}
+                  <strong className="font-medium text-[#F3F1EC]">Instagram Post</strong> tab in the
+                  editor above or pick one below.
                 </p>
               ) : (
                 <ul className="mt-4 divide-y divide-[#242320] border-t border-[#242320]">
                   {queuedRestaurants.map((restaurant) => {
                     const selectedPhotos = resolveSelectedInstagramPhotos(restaurant);
+                    const excessCount = Math.max(0, selectedPhotos.length - MAX_INSTAGRAM_PHOTOS);
                     const hasLocalOnly = selectedPhotos.some(
                       (p) => !isGitHubPublishableUrl(p.url),
                     );
@@ -665,16 +714,22 @@ export function InstagramHub({
                           </p>
                           <p className="text-xs text-[#9B968C]">
                             {selectedPhotos.length}{' '}
-                            {selectedPhotos.length === 1 ? 'photo' : 'photos'} selected
+                            {selectedPhotos.length === 1 ? 'photo' : 'photos'} included
                             {restaurant.photos.length > selectedPhotos.length &&
-                              ` (of ${restaurant.photos.length})`}
+                              ` (${restaurant.photos.length - selectedPhotos.length} excluded)`}
+                            {excessCount > 0 && (
+                              <span className="font-medium text-[#F07C6C]">
+                                {' '}
+                                · Exclude {excessCount} before push
+                              </span>
+                            )}
                             {hasLocalOnly && ' · Uploads to public/photos/ on commit'}
                           </p>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                           <button
                             type="button"
-                            onClick={() => onOpenRestaurantForPublish(restaurant)}
+                            onClick={() => openInEditor(restaurant, 'instagram')}
                             className="text-xs font-medium text-[#F3F1EC] hover:text-[#EB634E] cursor-pointer"
                           >
                             Edit
@@ -699,36 +754,45 @@ export function InstagramHub({
                     Photographed &amp; Unpublished
                   </p>
                   <ul className="mt-2 divide-y divide-[#242320]">
-                    {readyToQueue.slice(0, 5).map((restaurant) => (
-                      <li
-                        key={restaurant.id}
-                        className="flex items-center justify-between gap-3 py-2.5"
-                      >
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-[#F3F1EC]">
-                            {restaurant.name}
-                            {restaurant.michelinStars > 0 && (
-                              <span className="ml-1 text-[#EB634E]">*</span>
-                            )}
-                          </p>
-                          <p className="text-xs text-[#9B968C]">
-                            {restaurant.city} ·{' '}
-                            <span className="font-mono tabular-nums">
-                              {restaurant.photos.length}{' '}
-                              {restaurant.photos.length === 1 ? 'photo' : 'photos'}
-                            </span>
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => onOpenRestaurantForPublish(restaurant)}
-                          className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-md border border-[#35332E] bg-[#1B1A18] px-3 py-1 text-xs font-medium text-[#F3F1EC] whitespace-nowrap transition-colors hover:border-[#F3F1EC] hover:bg-[#262522] cursor-pointer"
+                    {readyToQueue.slice(0, 5).map((restaurant) => {
+                      const excessCount = getInstagramExcessPhotoCount(restaurant);
+                      return (
+                        <li
+                          key={restaurant.id}
+                          className="flex items-center justify-between gap-3 py-2.5"
                         >
-                          <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                          Prepare Post
-                        </button>
-                      </li>
-                    ))}
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium text-[#F3F1EC]">
+                              {restaurant.name}
+                              {restaurant.michelinStars > 0 && (
+                                <span className="ml-1 text-[#EB634E]">*</span>
+                              )}
+                            </p>
+                            <p className="text-xs text-[#9B968C]">
+                              {restaurant.city} ·{' '}
+                              <span className="font-mono tabular-nums">
+                                {restaurant.photos.length}{' '}
+                                {restaurant.photos.length === 1 ? 'photo' : 'photos'}
+                              </span>
+                              {excessCount > 0 && (
+                                <span className="font-medium text-[#F7B98B]">
+                                  {' '}
+                                  · Exclude {excessCount} for IG
+                                </span>
+                              )}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => openInEditor(restaurant, 'instagram')}
+                            className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-md border border-[#35332E] bg-[#1B1A18] px-3 py-1 text-xs font-medium text-[#F3F1EC] whitespace-nowrap transition-colors hover:border-[#F3F1EC] hover:bg-[#262522] cursor-pointer"
+                          >
+                            <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                            Prepare Post
+                          </button>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               )}

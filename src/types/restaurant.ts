@@ -53,9 +53,11 @@ export interface RestaurantEntry {
   review: string;
   standoutDishes: string[];
   photos: RestaurantPhoto[];
+  coverPhotoUrl?: string;
   publishToInstagram?: boolean;
   instagramCaption?: string;
   instagramPhotoUrls?: string[];
+  instagramExcludedPhotoUrls?: string[];
   instagramPosts: InstagramPostRecord[];
   updatedAt: string;
 }

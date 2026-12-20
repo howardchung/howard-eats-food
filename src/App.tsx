@@ -4,14 +4,17 @@ import type { AutoPublishSettings, RestaurantEntry, RestaurantPhoto } from './ty
 import {
   DEFAULT_AUTO_PUBLISH_SETTINGS,
   INITIAL_RESTAURANTS,
-  downloadRestaurantsJson,
+  getInstagramExcessPhotoCount,
 } from './lib/storage';
 import {
   DEFAULT_GITHUB_CONFIG,
   clearGitHubToken,
   commitJournalToGitHub,
+  extractGitHubTokenFromUrl,
+  loadGitHubConfig,
   loadGitHubToken,
   pullRestaurantsFromGitHub,
+  saveGitHubConfig,
   saveGitHubToken,
   verifyGitHubAccess,
   type GitHubRepoConfig,
@@ -22,10 +25,7 @@ import { Header } from './components/Header';
 import { RestaurantCard } from './components/RestaurantCard';
 import { ArchiveTable } from './components/ArchiveTable';
 import { InstagramHub } from './components/InstagramHub';
-import {
-  RestaurantPage,
-  type RestaurantPageTab,
-} from './components/RestaurantPage';
+import { RestaurantPage } from './components/RestaurantPage';
 import { AddRestaurantModal } from './components/AddRestaurantModal';
 import { GooglePhotosImportModal } from './components/GooglePhotosImportModal';
 
@@ -34,39 +34,30 @@ type SortMode = 'newest' | 'rating' | 'cuisine' | 'name';
 interface ParsedRoute {
   view: 'home' | 'restaurant' | 'tools';
   restaurantId: string | null;
-  tab: RestaurantPageTab;
 }
 
 function parseRouteUrl(rawUrl?: string): ParsedRoute {
   let pathname = '/';
-  let search = '';
 
   if (typeof rawUrl === 'string') {
     const parsed = new URL(rawUrl, 'https://howardeatsfood.local');
     pathname = parsed.pathname.replace(/\/+$/, '') || '/';
-    search = parsed.search;
   } else if (typeof window !== 'undefined') {
     pathname = window.location.pathname.replace(/\/+$/, '') || '/';
-    search = window.location.search;
   }
 
   if (pathname === '/tools') {
-    return { view: 'tools', restaurantId: null, tab: 'journal' };
+    return { view: 'tools', restaurantId: null };
   }
 
   const match = /^\/restaurants\/([^/]+)$/.exec(pathname);
   if (match) {
-    const params = new URLSearchParams(search);
-    const rawTab = params.get('tab');
-    const tab: RestaurantPageTab =
-      rawTab === 'edit' || rawTab === 'instagram' ? rawTab : 'journal';
     return {
       view: 'restaurant',
       restaurantId: decodeURIComponent(match[1]),
-      tab,
     };
   }
-  return { view: 'home', restaurantId: null, tab: 'journal' };
+  return { view: 'home', restaurantId: null };
 }
 
 export interface AppProps {
@@ -84,6 +75,7 @@ export default function App({ initialUrl }: AppProps = {}) {
   const [searchQuery, setSearchQuery] = useState('');
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [takeoutModalOpen, setTakeoutModalOpen] = useState(false);
+  const [selectedToolRestaurantId, setSelectedToolRestaurantId] = useState<string | null>(null);
 
   // GitHub direct commit state (fine-grained PAT persisted in localStorage)
   const [githubConfig, setGithubConfig] = useState<GitHubRepoConfig>(DEFAULT_GITHUB_CONFIG);
@@ -96,17 +88,21 @@ export default function App({ initialUrl }: AppProps = {}) {
   const [githubError, setGithubError] = useState<string | null>(null);
 
   useEffect(() => {
-    const savedToken = loadGitHubToken();
+    const savedConfig = loadGitHubConfig();
+    setGithubConfig(savedConfig);
+
+    const urlToken = extractGitHubTokenFromUrl();
+    const savedToken = urlToken || loadGitHubToken();
     if (!savedToken) return;
     setGithubToken(savedToken);
 
-    if (!DEFAULT_GITHUB_CONFIG.owner.trim() || !DEFAULT_GITHUB_CONFIG.repo.trim()) {
+    if (!savedConfig.owner.trim() || !savedConfig.repo.trim()) {
       return;
     }
 
     let cancelled = false;
     setGithubBusy('verifying');
-    verifyGitHubAccess(DEFAULT_GITHUB_CONFIG, savedToken)
+    verifyGitHubAccess(savedConfig, savedToken)
       .then((info) => {
         if (cancelled) return;
         if (info.canPush) {
@@ -180,7 +176,7 @@ export default function App({ initialUrl }: AppProps = {}) {
     const targetUrl = sectionId ? `/#${sectionId}` : '/';
     if (window.location.pathname !== '/' || window.location.search !== '') {
       window.history.pushState({}, '', targetUrl);
-      setRoute({ view: 'home', restaurantId: null, tab: 'journal' });
+      setRoute({ view: 'home', restaurantId: null });
     }
     if (sectionId) {
       window.setTimeout(() => {
@@ -191,22 +187,12 @@ export default function App({ initialUrl }: AppProps = {}) {
     }
   }, []);
 
-  const navigateToTools = useCallback(() => {
-    window.history.pushState({}, '', '/tools');
-    setRoute({ view: 'tools', restaurantId: null, tab: 'journal' });
+  const navigateToRestaurant = useCallback((restaurantId: string) => {
+    const path = `/restaurants/${encodeURIComponent(restaurantId)}`;
+    window.history.pushState({}, '', path);
+    setRoute({ view: 'restaurant', restaurantId });
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
-
-  const navigateToRestaurant = useCallback(
-    (restaurantId: string, tab: RestaurantPageTab = 'journal') => {
-      const path = `/restaurants/${encodeURIComponent(restaurantId)}`;
-      const url = tab === 'journal' ? path : `${path}?tab=${tab}`;
-      window.history.pushState({}, '', url);
-      setRoute({ view: 'restaurant', restaurantId, tab });
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    },
-    [],
-  );
 
   const cities = useMemo(() => {
     const counts = new Map<string, number>();
@@ -279,6 +265,9 @@ export default function App({ initialUrl }: AppProps = {}) {
   };
 
   const handleToggleQueue = (restaurant: RestaurantEntry, queued: boolean) => {
+    if (queued && getInstagramExcessPhotoCount(restaurant) > 0) {
+      return;
+    }
     handleUpdateRestaurant({
       ...restaurant,
       publishToInstagram: queued,
@@ -288,12 +277,12 @@ export default function App({ initialUrl }: AppProps = {}) {
 
   const handleDeleteRestaurant = (id: string) => {
     setRestaurants((prev) => prev.filter((item) => item.id !== id));
-    navigateHome();
+    setSelectedToolRestaurantId((prev) => (prev === id ? null : prev));
   };
 
   const handleCreateRestaurant = (entry: RestaurantEntry) => {
     setRestaurants((prev) => [entry, ...prev]);
-    navigateToRestaurant(entry.id, 'journal');
+    setSelectedToolRestaurantId(entry.id);
   };
 
   const handleResetToRepo = () => {
@@ -317,6 +306,7 @@ export default function App({ initialUrl }: AppProps = {}) {
         branch: config.branch.trim() || info.defaultBranch || 'main',
       };
       setGithubConfig(normalizedConfig);
+      saveGitHubConfig(normalizedConfig);
       setGithubToken(effectiveToken);
       saveGitHubToken(effectiveToken);
       setGithubRepoInfo(info);
@@ -393,11 +383,15 @@ export default function App({ initialUrl }: AppProps = {}) {
       const added = additionsByRestaurantId.get(entry.id);
       if (!added || added.length === 0) return entry;
       totalAdded += added.length;
-      return {
+      const updatedEntry: RestaurantEntry = {
         ...entry,
         photos: [...entry.photos, ...added],
         updatedAt: now,
       };
+      if (getInstagramExcessPhotoCount(updatedEntry) > 0) {
+        updatedEntry.publishToInstagram = false;
+      }
+      return updatedEntry;
     });
 
     setRestaurants(nextRestaurants);
@@ -431,9 +425,6 @@ export default function App({ initialUrl }: AppProps = {}) {
   };
 
   const githubConnected = Boolean(githubToken && githubRepoInfo);
-  const githubRepoLabel = githubRepoInfo
-    ? `${githubRepoInfo.fullName} (${githubConfig.branch})`
-    : null;
 
   return (
     <div id="top" className="min-h-screen bg-[#0C0C0B] text-[#F3F1EC]">
@@ -444,22 +435,10 @@ export default function App({ initialUrl }: AppProps = {}) {
           activeRestaurant ? (
             <RestaurantPage
               restaurant={activeRestaurant}
-              initialTab={route.tab}
               previousRestaurant={previousRestaurant}
               nextRestaurant={nextRestaurant}
-              autoPublishSettings={igSettings}
-              githubConnected={githubConnected}
-              githubRepoLabel={githubRepoLabel}
-              githubCommitting={githubBusy === 'committing'}
-              lastGitHubCommit={lastGitHubCommit}
-              githubError={githubError}
-              onCommitToGitHub={handleCommitToGitHub}
               onNavigateHome={navigateHome}
-              onNavigateTools={navigateToTools}
               onNavigateRestaurant={navigateToRestaurant}
-              onExportJson={() => downloadRestaurantsJson(restaurants)}
-              onUpdate={handleUpdateRestaurant}
-              onDelete={handleDeleteRestaurant}
             />
           ) : (
             <section className="mx-auto max-w-[1280px] px-5 py-24 text-center sm:px-8">
@@ -504,6 +483,7 @@ export default function App({ initialUrl }: AppProps = {}) {
               settings={igSettings}
               onUpdateSettings={setIgSettings}
               restaurants={restaurants}
+              selectedRestaurantId={selectedToolRestaurantId}
               githubConfig={githubConfig}
               githubRepoInfo={githubRepoInfo}
               githubConnected={githubConnected}
@@ -514,15 +494,18 @@ export default function App({ initialUrl }: AppProps = {}) {
               onUpdateGitHubConfig={setGithubConfig}
               onConnectGitHub={handleConnectGitHub}
               onDisconnectGitHub={handleDisconnectGitHub}
-              onCommitToGitHub={(msg) => handleCommitToGitHub(msg)}
+              onCommitToGitHub={(msg, overrideEntry) =>
+                handleCommitToGitHub(msg, overrideEntry)
+              }
               onPullFromGitHub={handlePullFromGitHub}
               onAddRestaurant={() => setAddModalOpen(true)}
               onOpenGooglePhotosImport={() => setTakeoutModalOpen(true)}
               onToggleQueue={handleToggleQueue}
               onResetToRepo={handleResetToRepo}
-              onOpenRestaurantForPublish={(r) =>
-                navigateToRestaurant(r.id, 'instagram')
-              }
+              onSelectRestaurant={setSelectedToolRestaurantId}
+              onUpdateRestaurant={handleUpdateRestaurant}
+              onDeleteRestaurant={handleDeleteRestaurant}
+              onViewRestaurant={navigateToRestaurant}
             />
           </div>
         ) : (
@@ -635,7 +618,7 @@ export default function App({ initialUrl }: AppProps = {}) {
                           !searchQuery.trim() &&
                           restaurant.photos.length > 0
                         }
-                        onSelect={(r) => navigateToRestaurant(r.id, 'journal')}
+                        onSelect={(r) => navigateToRestaurant(r.id)}
                       />
                     ))}
                   </div>
@@ -646,7 +629,7 @@ export default function App({ initialUrl }: AppProps = {}) {
             {/* Chronological Table Index */}
             <ArchiveTable
               restaurants={restaurants}
-              onSelect={(r) => navigateToRestaurant(r.id, 'journal')}
+              onSelect={(r) => navigateToRestaurant(r.id)}
             />
           </>
         )}

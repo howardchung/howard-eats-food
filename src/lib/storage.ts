@@ -73,6 +73,37 @@ export function hydrateRestaurantEntry(raw: RawRestaurantEntry): RestaurantEntry
 
   const mergedPhotos = [...mergedDirPhotos, ...externalPhotos];
   const validUrls = new Set(mergedPhotos.map((p) => p.url));
+
+  const rawCoverUrl =
+    typeof raw.coverPhotoUrl === 'string' && raw.coverPhotoUrl.trim()
+      ? raw.coverPhotoUrl.trim()
+      : undefined;
+  const coverPhotoUrl = rawCoverUrl && validUrls.has(rawCoverUrl) ? rawCoverUrl : undefined;
+  if (coverPhotoUrl) {
+    const coverIdx = mergedPhotos.findIndex((p) => p.url === coverPhotoUrl);
+    if (coverIdx > 0) {
+      const [coverPhoto] = mergedPhotos.splice(coverIdx, 1);
+      mergedPhotos.unshift(coverPhoto);
+    }
+  }
+
+  let instagramExcludedPhotoUrls: string[] | undefined;
+  if (Array.isArray(raw.instagramExcludedPhotoUrls)) {
+    const seenExcluded = new Set<string>();
+    const cleanedExcluded: string[] = [];
+    for (const item of raw.instagramExcludedPhotoUrls) {
+      if (typeof item !== 'string') continue;
+      const trimmed = item.trim();
+      if (!trimmed || seenExcluded.has(trimmed) || !validUrls.has(trimmed)) continue;
+      seenExcluded.add(trimmed);
+      cleanedExcluded.push(trimmed);
+    }
+    if (cleanedExcluded.length > 0) {
+      instagramExcludedPhotoUrls = cleanedExcluded;
+    }
+  }
+
+  const excludedSet = new Set(instagramExcludedPhotoUrls ?? []);
   let instagramPhotoUrls: string[] | undefined;
   if (Array.isArray(raw.instagramPhotoUrls)) {
     const seen = new Set<string>();
@@ -80,10 +111,11 @@ export function hydrateRestaurantEntry(raw: RawRestaurantEntry): RestaurantEntry
     for (const item of raw.instagramPhotoUrls) {
       if (typeof item !== 'string') continue;
       const trimmed = item.trim();
-      if (!trimmed || seen.has(trimmed) || !validUrls.has(trimmed)) continue;
+      if (!trimmed || seen.has(trimmed) || !validUrls.has(trimmed) || excludedSet.has(trimmed)) {
+        continue;
+      }
       seen.add(trimmed);
       cleanedUrls.push(trimmed);
-      if (cleanedUrls.length >= MAX_INSTAGRAM_PHOTOS) break;
     }
     if (cleanedUrls.length > 0) {
       instagramPhotoUrls = cleanedUrls;
@@ -93,7 +125,11 @@ export function hydrateRestaurantEntry(raw: RawRestaurantEntry): RestaurantEntry
   return {
     ...raw,
     ...(cuisineSubtype ? { cuisineSubtype } : { cuisineSubtype: undefined }),
+    ...(coverPhotoUrl ? { coverPhotoUrl } : { coverPhotoUrl: undefined }),
     ...(instagramPhotoUrls ? { instagramPhotoUrls } : { instagramPhotoUrls: undefined }),
+    ...(instagramExcludedPhotoUrls
+      ? { instagramExcludedPhotoUrls }
+      : { instagramExcludedPhotoUrls: undefined }),
     photos: mergedPhotos,
     instagramPosts: Array.isArray(raw.instagramPosts) ? raw.instagramPosts : [],
     standoutDishes: Array.isArray(raw.standoutDishes) ? raw.standoutDishes : [],
@@ -116,25 +152,48 @@ export const DEFAULT_AUTO_PUBLISH_SETTINGS: AutoPublishSettings = {
 };
 
 export function resolveSelectedInstagramPhotos(
-  restaurant: Pick<RestaurantEntry, 'photos' | 'instagramPhotoUrls'>,
+  restaurant: Pick<
+    RestaurantEntry,
+    'photos' | 'instagramPhotoUrls' | 'instagramExcludedPhotoUrls'
+  >,
 ): RestaurantPhoto[] {
   if (restaurant.photos.length === 0) return [];
+  const excludedSet = new Set(restaurant.instagramExcludedPhotoUrls ?? []);
+  const includedPhotos = restaurant.photos.filter((p) => !excludedSet.has(p.url));
+
   if (Array.isArray(restaurant.instagramPhotoUrls)) {
-    const byUrl = new Map(restaurant.photos.map((p) => [p.url, p]));
-    const selected: RestaurantPhoto[] = [];
+    const byUrl = new Map(includedPhotos.map((p) => [p.url, p]));
+    const ordered: RestaurantPhoto[] = [];
     const seen = new Set<string>();
     for (const url of restaurant.instagramPhotoUrls) {
       if (seen.has(url)) continue;
       const match = byUrl.get(url);
       if (match) {
         seen.add(url);
-        selected.push(match);
-        if (selected.length >= MAX_INSTAGRAM_PHOTOS) break;
+        ordered.push(match);
       }
     }
-    return selected;
+    // Append any non-excluded photos not yet in the saved order (e.g. newly uploaded)
+    for (const photo of includedPhotos) {
+      if (!seen.has(photo.url)) {
+        seen.add(photo.url);
+        ordered.push(photo);
+      }
+    }
+    return ordered;
   }
-  return restaurant.photos.slice(0, MAX_INSTAGRAM_PHOTOS);
+
+  return includedPhotos;
+}
+
+export function getInstagramExcessPhotoCount(
+  restaurant: Pick<
+    RestaurantEntry,
+    'photos' | 'instagramPhotoUrls' | 'instagramExcludedPhotoUrls'
+  >,
+): number {
+  const included = resolveSelectedInstagramPhotos(restaurant);
+  return Math.max(0, included.length - MAX_INSTAGRAM_PHOTOS);
 }
 
 export function formatCuisine(
@@ -255,20 +314,46 @@ export function serializeRestaurantsJson(restaurants: RestaurantEntry[]): string
     }
 
     const validPhotoUrls = new Set(restaurant.photos.map((p) => p.url));
-    const { photos: _unused, cuisineSubtype, instagramPhotoUrls, ...rest } = restaurant;
+    const {
+      photos: _unused,
+      cuisineSubtype,
+      coverPhotoUrl,
+      instagramPhotoUrls,
+      instagramExcludedPhotoUrls,
+      ...rest
+    } = restaurant;
     const trimmedSubtype = cuisineSubtype?.trim();
+    const cleanedCoverUrl =
+      typeof coverPhotoUrl === 'string' && validPhotoUrls.has(coverPhotoUrl.trim())
+        ? coverPhotoUrl.trim()
+        : undefined;
+    const cleanedExcludedUrls = Array.isArray(instagramExcludedPhotoUrls)
+      ? Array.from(
+          new Set(
+            instagramExcludedPhotoUrls.map((u) => u.trim()).filter((u) => validPhotoUrls.has(u)),
+          ),
+        )
+      : undefined;
+    const excludedSet = new Set(cleanedExcludedUrls ?? []);
     const cleanedSelectedUrls = Array.isArray(instagramPhotoUrls)
-      ? Array.from(new Set(instagramPhotoUrls.map((u) => u.trim()).filter((u) => validPhotoUrls.has(u)))).slice(
-          0,
-          MAX_INSTAGRAM_PHOTOS,
+      ? Array.from(
+          new Set(
+            instagramPhotoUrls
+              .map((u) => u.trim())
+              .filter((u) => validPhotoUrls.has(u) && !excludedSet.has(u)),
+          ),
         )
       : undefined;
 
     const cleaned: RawRestaurantEntry = {
       ...rest,
       ...(trimmedSubtype ? { cuisineSubtype: trimmedSubtype } : {}),
+      ...(cleanedCoverUrl ? { coverPhotoUrl: cleanedCoverUrl } : {}),
       ...(cleanedSelectedUrls && cleanedSelectedUrls.length > 0
         ? { instagramPhotoUrls: cleanedSelectedUrls }
+        : {}),
+      ...(cleanedExcludedUrls && cleanedExcludedUrls.length > 0
+        ? { instagramExcludedPhotoUrls: cleanedExcludedUrls }
         : {}),
     };
     return serializedPhotos.length > 0 ? { ...cleaned, photos: serializedPhotos } : cleaned;

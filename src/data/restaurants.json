@@ -7,7 +7,6 @@
     "city": "Sydney",
     "neighborhood": "Surry Hills",
     "cuisine": "Australian",
-    "cuisineSubtype": "Wood-Fired Contemporary",
     "coordinates": {
       "lat": -33.881315,
       "lng": 151.209897
@@ -21,7 +20,8 @@
       "Wood-Fired Flatbread & Smoked Butter"
     ],
     "instagramPosts": [],
-    "updatedAt": "2026-12-19T11:50:49.484Z"
+    "updatedAt": "2026-12-19T11:50:49.484Z",
+    "cuisineSubtype": "Wood-Fired Contemporary"
   },
   {
     "id": "towa-2026-07-26",
@@ -31,7 +31,6 @@
     "city": "Seattle",
     "neighborhood": "Redmond / Greater Seattle",
     "cuisine": "Japanese",
-    "cuisineSubtype": "Contemporary",
     "coordinates": {
       "lat": 47.667253,
       "lng": -122.102364
@@ -44,7 +43,8 @@
       "Dashi Course"
     ],
     "instagramPosts": [],
-    "updatedAt": "2026-12-19T11:50:49.413Z"
+    "updatedAt": "2026-12-19T11:50:49.413Z",
+    "cuisineSubtype": "Contemporary"
   },
   {
     "id": "atoma-2026-06-24",
@@ -54,7 +54,6 @@
     "city": "Seattle",
     "neighborhood": "Wallingford",
     "cuisine": "American",
-    "cuisineSubtype": "Pacific Northwest",
     "coordinates": {
       "lat": 47.66119,
       "lng": -122.340092
@@ -67,7 +66,8 @@
       "House Sourdough Service"
     ],
     "instagramPosts": [],
-    "updatedAt": "2026-12-19T11:50:49.377Z"
+    "updatedAt": "2026-12-19T11:50:49.377Z",
+    "cuisineSubtype": "Pacific Northwest"
   },
   {
     "id": "septime-2026-03-23",
@@ -77,7 +77,6 @@
     "city": "Paris",
     "neighborhood": "11th Arrondissement",
     "cuisine": "French",
-    "cuisineSubtype": "Neo-Bistro",
     "coordinates": {
       "lat": 48.853611,
       "lng": 2.38062
@@ -91,7 +90,8 @@
       "Natural Wine Pairing"
     ],
     "instagramPosts": [],
-    "updatedAt": "2026-03-26T14:30:00Z"
+    "updatedAt": "2026-03-26T14:30:00Z",
+    "cuisineSubtype": "Neo-Bistro"
   },
   {
     "id": "archipelago-2026-02-13",
@@ -101,7 +101,6 @@
     "city": "Seattle",
     "neighborhood": "Hillman City",
     "cuisine": "Filipino",
-    "cuisineSubtype": "Filipino-American Tasting",
     "coordinates": {
       "lat": 47.55171,
       "lng": -122.278223
@@ -115,7 +114,8 @@
       "House Pandesal"
     ],
     "instagramPosts": [],
-    "updatedAt": "2026-12-19T11:50:49.340Z"
+    "updatedAt": "2026-12-19T11:50:49.340Z",
+    "cuisineSubtype": "Filipino-American Tasting"
   },
   {
     "id": "sai-sushi-2026-01-10",
@@ -125,7 +125,6 @@
     "city": "Seattle",
     "neighborhood": "Lower Queen Anne",
     "cuisine": "Japanese",
-    "cuisineSubtype": "Edomae Sushi",
     "coordinates": {
       "lat": 47.62443,
       "lng": -122.3577
@@ -138,7 +137,8 @@
       "Seasonal Nigiri"
     ],
     "instagramPosts": [],
-    "updatedAt": "2026-01-03T20:00:00Z"
+    "updatedAt": "2026-01-03T20:00:00Z",
+    "cuisineSubtype": "Edomae Sushi"
   },
   {
     "id": "taneda-2025-09-26",
@@ -148,7 +148,6 @@
     "city": "Seattle",
     "neighborhood": "Capitol Hill",
     "cuisine": "Japanese",
-    "cuisineSubtype": "Kaiseki & Edomae Omakase",
     "coordinates": {
       "lat": 47.62058,
       "lng": -122.3213
@@ -162,7 +161,8 @@
       "Hokkaido Uni"
     ],
     "instagramPosts": [],
-    "updatedAt": "2026-12-19T11:50:49.209Z"
+    "updatedAt": "2026-12-19T11:50:49.209Z",
+    "cuisineSubtype": "Kaiseki & Edomae Omakase"
   },
   {
     "id": "sushi-kashiba-2024-01-20",
@@ -172,7 +172,6 @@
     "city": "Seattle",
     "neighborhood": "Pike Place Market",
     "cuisine": "Japanese",
-    "cuisineSubtype": "Edomae Sushi",
     "coordinates": {
       "lat": 47.60997,
       "lng": -122.34138
@@ -186,7 +185,8 @@
       "Counter Omakase"
     ],
     "instagramPosts": [],
-    "updatedAt": "2026-12-19T11:50:48.705Z"
+    "updatedAt": "2026-12-19T11:50:48.705Z",
+    "cuisineSubtype": "Edomae Sushi"
   },
   {
     "id": "canlis-2023-03-17",
@@ -196,7 +196,6 @@
     "city": "Seattle",
     "neighborhood": "Queen Anne",
     "cuisine": "American",
-    "cuisineSubtype": "Pacific Northwest Fine Dining",
     "coordinates": {
       "lat": 47.64309,
       "lng": -122.34675
@@ -210,6 +209,7 @@
       "Wagyu & Jus"
     ],
     "instagramPosts": [],
-    "updatedAt": "2026-12-19T11:50:48.975Z"
+    "updatedAt": "2026-12-19T11:50:48.975Z",
+    "cuisineSubtype": "Pacific Northwest Fine Dining"
   }
 ]

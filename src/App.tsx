@@ -437,6 +437,7 @@ export default function App({ initialUrl }: AppProps = {}) {
         {route.view === 'restaurant' ? (
           activeRestaurant ? (
             <RestaurantPage
+              key={activeRestaurant.id}
               restaurant={activeRestaurant}
               previousRestaurant={previousRestaurant}
               nextRestaurant={nextRestaurant}

@@ -48,7 +48,10 @@ export function getPrerenderRoutes(): PrerenderRoute[] {
       ? `${snippet} — ${cuisineLabel} in ${restaurant.city} (${datePart}${ratingPart}).`
       : `${restaurant.name}${stars} in ${restaurant.city} — ${cuisineLabel} (${datePart}${ratingPart}).`;
 
-    const httpsPhoto = restaurant.photos.find((p) => p.url.startsWith('https://'));
+    const httpsPhoto =
+      (restaurant.coverPhotoUrl?.startsWith('https://')
+        ? { url: restaurant.coverPhotoUrl }
+        : undefined) ?? restaurant.photos.find((p) => p.url.startsWith('https://'));
 
     routes.push({
       url: `/restaurants/${encodeURIComponent(restaurant.id)}`,

@@ -81,13 +81,6 @@ export function hydrateRestaurantEntry(raw: RawRestaurantEntry): RestaurantEntry
       ? raw.coverPhotoUrl.trim()
       : undefined;
   const coverPhotoUrl = rawCoverUrl && validUrls.has(rawCoverUrl) ? rawCoverUrl : undefined;
-  if (coverPhotoUrl) {
-    const coverIdx = mergedPhotos.findIndex((p) => p.url === coverPhotoUrl);
-    if (coverIdx > 0) {
-      const [coverPhoto] = mergedPhotos.splice(coverIdx, 1);
-      mergedPhotos.unshift(coverPhoto);
-    }
-  }
 
   let instagramExcludedPhotoUrls: string[] | undefined;
   if (Array.isArray(raw.instagramExcludedPhotoUrls)) {
@@ -152,10 +145,21 @@ export const DEFAULT_AUTO_PUBLISH_SETTINGS: AutoPublishSettings = {
   includeDateInCaption: true,
 };
 
+export function resolveCoverPhoto(
+  restaurant: Pick<RestaurantEntry, 'photos' | 'coverPhotoUrl'>,
+): RestaurantPhoto | undefined {
+  if (restaurant.photos.length === 0) return undefined;
+  if (restaurant.coverPhotoUrl) {
+    const match = restaurant.photos.find((p) => p.url === restaurant.coverPhotoUrl);
+    if (match) return match;
+  }
+  return restaurant.photos[0];
+}
+
 export function resolveSelectedInstagramPhotos(
   restaurant: Pick<
     RestaurantEntry,
-    'photos' | 'instagramPhotoUrls' | 'instagramExcludedPhotoUrls'
+    'photos' | 'coverPhotoUrl' | 'instagramPhotoUrls' | 'instagramExcludedPhotoUrls'
   >,
 ): RestaurantPhoto[] {
   if (restaurant.photos.length === 0) return [];
@@ -184,13 +188,23 @@ export function resolveSelectedInstagramPhotos(
     return ordered;
   }
 
+  if (restaurant.coverPhotoUrl && !excludedSet.has(restaurant.coverPhotoUrl)) {
+    const coverIdx = includedPhotos.findIndex((p) => p.url === restaurant.coverPhotoUrl);
+    if (coverIdx > 0) {
+      const reordered = [...includedPhotos];
+      const [coverPhoto] = reordered.splice(coverIdx, 1);
+      reordered.unshift(coverPhoto);
+      return reordered;
+    }
+  }
+
   return includedPhotos;
 }
 
 export function getInstagramExcessPhotoCount(
   restaurant: Pick<
     RestaurantEntry,
-    'photos' | 'instagramPhotoUrls' | 'instagramExcludedPhotoUrls'
+    'photos' | 'coverPhotoUrl' | 'instagramPhotoUrls' | 'instagramExcludedPhotoUrls'
   >,
 ): number {
   const included = resolveSelectedInstagramPhotos(restaurant);

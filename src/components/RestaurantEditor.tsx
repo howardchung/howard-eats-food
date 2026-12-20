@@ -180,6 +180,7 @@ export function RestaurantEditor({
     () => (restaurant ? resolveSelectedInstagramPhotos(restaurant) : []),
     [
       restaurant?.photos,
+      restaurant?.coverPhotoUrl,
       restaurant?.instagramPhotoUrls,
       restaurant?.instagramExcludedPhotoUrls,
     ],
@@ -351,11 +352,8 @@ export function RestaurantEditor({
   };
 
   const handleMakeCoverPhoto = (photoId: string) => {
-    const idx = restaurant.photos.findIndex((p) => p.id === photoId);
-    if (idx < 0) return;
-    const nextPhotos = [...restaurant.photos];
-    const [picked] = nextPhotos.splice(idx, 1);
-    nextPhotos.unshift(picked);
+    const picked = restaurant.photos.find((p) => p.id === photoId);
+    if (!picked) return;
 
     let nextInstagramPhotoUrls = restaurant.instagramPhotoUrls;
     if (!excludedPhotoUrlSet.has(picked.url)) {
@@ -368,14 +366,12 @@ export function RestaurantEditor({
 
     onUpdate({
       ...restaurant,
-      photos: nextPhotos,
       coverPhotoUrl: picked.url,
       ...(nextInstagramPhotoUrls && nextInstagramPhotoUrls.length > 0
         ? { instagramPhotoUrls: nextInstagramPhotoUrls }
         : {}),
       updatedAt: new Date().toISOString(),
     });
-    setActivePhotoIndex(0);
     if (!excludedPhotoUrlSet.has(picked.url)) {
       setIgPreviewIndex(0);
     }
@@ -1073,7 +1069,9 @@ export function RestaurantEditor({
                         : 'Local browser preview'}
                     </span>
                     <div className="flex items-center gap-3">
-                      {activePhotoIndex > 0 && (
+                      {currentPhoto.url === (restaurant.coverPhotoUrl || restaurant.photos[0]?.url) ? (
+                        <span className="text-xs font-medium text-[#52C088]">Cover photo</span>
+                      ) : (
                         <button
                           type="button"
                           onClick={() => handleMakeCoverPhoto(currentPhoto.id)}

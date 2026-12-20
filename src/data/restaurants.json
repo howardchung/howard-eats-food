@@ -253,8 +253,7 @@
       {
         "file": "pxl_20260323_194523798.jpg",
         "dishName": "Scallop & Tokyo Turnip Crudo",
-        "caption": "Sliced raw scallops layered beneath paper-thin Tokyo turnip rounds in vibrant green horseradish oil.",
-        "standout": true
+        "caption": "Sliced raw scallops layered beneath paper-thin Tokyo turnip rounds in vibrant green horseradish oil."
       },
       {
         "file": "pxl_20260323_194527401.jpg",
@@ -269,8 +268,7 @@
       {
         "file": "pxl_20260323_195757036.jpg",
         "dishName": "Spring Greens & Confit Egg Yolk",
-        "caption": "Sautéed seasonal greens in barigoule broth crowned with a glossy confit egg yolk and grated cured yolk in a stone bowl.",
-        "standout": true
+        "caption": "Sautéed seasonal greens in barigoule broth crowned with a glossy confit egg yolk and grated cured yolk in a stone bowl."
       },
       {
         "file": "pxl_20260323_202133667.jpg",
@@ -291,7 +289,8 @@
       {
         "file": "pxl_20260323_205713707.jpg",
         "dishName": "Milk-Fed Lamb, Harissa & Spelt",
-        "caption": "Two rosy milk-fed lamb chops with jus and spiced harissa paired with a wooden bowl of spelt broth topped with fresh cilantro."
+        "caption": "Two rosy milk-fed lamb chops with jus and spiced harissa paired with a wooden bowl of spelt broth topped with fresh cilantro.",
+        "standout": true
       },
       {
         "file": "pxl_20260323_213728630.jpg",
@@ -343,8 +342,7 @@
       {
         "file": "pxl_20260214_045342580.jpg",
         "dishName": "Pandesal & Tinola Broth",
-        "caption": "A single golden pandesal roll plated on dark stoneware with a smear of cultured butter alongside a small glass mug of tinola broth.",
-        "standout": true
+        "caption": "A single golden pandesal roll plated on dark stoneware with a smear of cultured butter alongside a small glass mug of tinola broth."
       },
       {
         "file": "pxl_20260214_045830266.jpg",
@@ -453,8 +451,7 @@
       {
         "file": "pxl_20260111_040030311.jpg",
         "dishName": "Gindara Kasuzuke (Black Cod)",
-        "caption": "Sake-lees marinated black cod grilled and served over sliced lemon and squash on a small wire rack beside a dish of spinach with macadamia nuts and sesame.",
-        "standout": true
+        "caption": "Sake-lees marinated black cod grilled and served over sliced lemon and squash on a small wire rack beside a dish of spinach with macadamia nuts and sesame."
       },
       {
         "file": "pxl_20260111_040718389.jpg",
@@ -474,7 +471,8 @@
       {
         "file": "pxl_20260111_041819852.jpg",
         "dishName": "Isaki (Threeline Grunt) Nigiri",
-        "caption": "Glossy slice of threeline grunt over aged red-vinegar shari finished with a dab of dark savory condiment."
+        "caption": "Glossy slice of threeline grunt over aged red-vinegar shari finished with a dab of dark savory condiment.",
+        "standout": true
       },
       {
         "file": "pxl_20260111_042037180.jpg",
@@ -509,8 +507,7 @@
       {
         "file": "pxl_20260111_044309389.jpg",
         "dishName": "Toro (Fatty Tuna) Nigiri",
-        "caption": "Deeply scored, marbled bluefin fatty tuna draped over red-vinegar shari with a light brush of soy glaze on a pale celadon plate.",
-        "standout": true
+        "caption": "Deeply scored, marbled bluefin fatty tuna draped over red-vinegar shari with a light brush of soy glaze on a pale celadon plate."
       },
       {
         "file": "pxl_20260111_044821448.jpg",
@@ -701,7 +698,7 @@
     },
     "rating": 8.7,
     "summary": "Shiro Kashiba’s Pike Place institution celebrating Puget Sound shellfish and classic Edomae craft.",
-    "review": "Shiro is a Seattle legend whose legacy will live on for generations in the form of multiple omakase options in Seattle's dining scene. But this is the one that (as of 2024) he's still occasionally working at. Perched overlooking Pike Place Market, you'll find local geoduck, spot prawn, and black cod shine alongside classic Japanese fish. I personally didn't care too much for the geoduck (it's pretty chewy), but enjoyed most of the other nigiri pieces.",
+    "review": "Shiro is a Seattle legend whose legacy will live on for generations in the form of multiple omakase options in Seattle's dining scene. But this is the one that (as of 2024) he's still occasionally working at. Perched overlooking Pike Place Market, you'll find local geoduck, spot prawn, and black cod alongside classic Japanese fish. I personally didn't care too much for the geoduck (it's pretty chewy), but enjoyed most of the other nigiri pieces.",
     "instagramPosts": [],
     "updatedAt": "2026-12-19T11:50:48.705Z",
     "cuisineSubtype": "Edomae Omakase",
@@ -785,7 +782,7 @@
     },
     "rating": 8.5,
     "summary": "Exceptional Pacific Northwest hospitality in a stunningly-placed overlook above Lake Union.",
-    "review": "Canlis is particularly notable for their service, from the immediate direction to the restroom if you get up from your seat, to the carefully warmed jacket they'll hand back to you at the end of the night as you get back into the valet-driven car that they don't need any ticketing system for. Food: The Canlis salid is the mainstay of the menu, although in my opinion it's a bit too large for comfortable finishing. Chef Aisha Ibrahim (the first Filipina and female chef in the restaurant's history) brings a Asian touch to the classic menu.",
+    "review": "Canlis is particularly notable for their service, from the immediate direction to the restroom if you get up from your seat, to the carefully warmed jacket they'll hand back to you at the end of the night as you get back into the car the valet magically remembers is yours. Food: The Canlis salid is the mainstay of the menu, although in my opinion it's a bit too large for comfortable finishing. Chef Aisha Ibrahim (the first Filipina and female chef in the restaurant's history) brings a Asian touch to the classic menu.",
     "instagramPosts": [],
     "updatedAt": "2026-12-19T11:50:48.975Z",
     "cuisineSubtype": "Pacific Northwest Fine Dining",

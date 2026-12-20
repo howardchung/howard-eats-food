@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight, Camera, CheckCircle2, Clock } from 'lucide-react';
 import type { RestaurantEntry } from '../types/restaurant';
-import { formatCuisine, formatVisitDate } from '../lib/storage';
+import { formatCuisine, formatVisitDate, resolveCoverPhoto } from '../lib/storage';
 import { MonographArtwork } from './MonographArtwork';
 
 interface RestaurantCardProps {
@@ -16,7 +16,7 @@ export function RestaurantCard({
   onSelect,
 }: RestaurantCardProps) {
   const [imgError, setImgError] = useState(false);
-  const coverPhoto = restaurant.photos[0];
+  const coverPhoto = resolveCoverPhoto(restaurant);
   const hasValidPhoto = Boolean(coverPhoto && !imgError);
   const isPublished = restaurant.instagramPosts.length > 0;
   const isQueued = Boolean(restaurant.publishToInstagram);

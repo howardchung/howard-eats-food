@@ -33,7 +33,7 @@ import {
   resolveSelectedInstagramPhotos,
   serializeRestaurantsJson,
 } from '../lib/storage';
-import { RestaurantEditor, type EditorSubTab } from './RestaurantEditor';
+import { RestaurantEditor } from './RestaurantEditor';
 
 interface InstagramHubProps {
   settings: AutoPublishSettings;
@@ -96,17 +96,12 @@ export function InstagramHub({
   const [patInput, setPatInput] = useState('');
   const [commitMessage, setCommitMessage] = useState('');
   const [pullSuccess, setPullSuccess] = useState(false);
-  const [editorSubTab, setEditorSubTab] = useState<EditorSubTab>('details');
 
-  const githubRepoLabel = githubRepoInfo
-    ? `${githubRepoInfo.fullName} (${githubConfig.branch})`
-    : null;
-
-  const openInEditor = (restaurant: RestaurantEntry, tab: EditorSubTab) => {
+  const openInEditor = (restaurant: RestaurantEntry, scrollToInstagram = false) => {
     onSelectRestaurant(restaurant.id);
-    setEditorSubTab(tab);
     window.setTimeout(() => {
-      document.getElementById('restaurant-editor')?.scrollIntoView({ behavior: 'smooth' });
+      const targetId = scrollToInstagram ? 'instagram-preview-section' : 'restaurant-editor';
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
     }, 30);
   };
 
@@ -240,15 +235,12 @@ export function InstagramHub({
           <RestaurantEditor
             restaurants={restaurants}
             selectedRestaurantId={selectedRestaurantId}
-            activeSubTab={editorSubTab}
             autoPublishSettings={settings}
             githubConnected={githubConnected}
-            githubRepoLabel={githubRepoLabel}
             githubCommitting={githubBusy === 'committing'}
             lastGitHubCommit={lastGitHubCommit}
             githubError={githubError}
             onSelectRestaurant={onSelectRestaurant}
-            onChangeSubTab={setEditorSubTab}
             onUpdate={onUpdateRestaurant}
             onDelete={onDeleteRestaurant}
             onCommitToGitHub={onCommitToGitHub}
@@ -687,9 +679,9 @@ export function InstagramHub({
 
               {queuedRestaurants.length === 0 ? (
                 <p className="mt-4 border-t border-[#242320] pt-4 text-sm text-[#9B968C]">
-                  No restaurants queued right now. Open the{' '}
-                  <strong className="font-medium text-[#F3F1EC]">Instagram Post</strong> tab in the
-                  editor above or pick one below.
+                  No restaurants queued right now. Turn on the{' '}
+                  <strong className="font-medium text-[#F3F1EC]">Queue for @howard.eats.food</strong>{' '}
+                  toggle in the editor above or pick one below.
                 </p>
               ) : (
                 <ul className="mt-4 divide-y divide-[#242320] border-t border-[#242320]">
@@ -729,7 +721,7 @@ export function InstagramHub({
                         <div className="flex items-center gap-2 shrink-0">
                           <button
                             type="button"
-                            onClick={() => openInEditor(restaurant, 'instagram')}
+                            onClick={() => openInEditor(restaurant, true)}
                             className="text-xs font-medium text-[#F3F1EC] hover:text-[#EB634E] cursor-pointer"
                           >
                             Edit
@@ -784,7 +776,7 @@ export function InstagramHub({
                           </div>
                           <button
                             type="button"
-                            onClick={() => openInEditor(restaurant, 'instagram')}
+                            onClick={() => openInEditor(restaurant, true)}
                             className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-md border border-[#35332E] bg-[#1B1A18] px-3 py-1 text-xs font-medium text-[#F3F1EC] whitespace-nowrap transition-colors hover:border-[#F3F1EC] hover:bg-[#262522] cursor-pointer"
                           >
                             <Send className="h-3.5 w-3.5" aria-hidden="true" />

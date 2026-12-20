@@ -12,7 +12,7 @@
       "lng": 151.209897
     },
     "rating": 8.1,  
-    "summary": "As featured on Netflix's Chef's Table, everything here is cooked over a wood fire.",
+    "summary": "Featured on Netflix's Chef's Table, everything here is cooked over a wood fire.",
     "review": "It's pretty hypnotizing to watch the chefs here shovel coals in and out of the ovens, although the concept of cooking only over fire is probably more conceit than substance. I still had a great time, though, and particularly enjoyed the cod with pilpil sauce (the sauce is made from the fish itself). Kangaroo tail was a unique and novel experience (think oxtail). The dessert posset was also delightfully citrusy and fresh. The centerpiece item here (which I didn't try) is the 200-day dry-aged beef--but it's a $65AUD additional cost per person (and no, you can't share). The default option of the ribeye was tasty, but a fairly small portion.",
     "standoutDishes": [
       "Murray cod with pilpil sauce",
@@ -34,8 +34,8 @@
       "lat": 47.667253,
       "lng": -122.102364
     },
-    "rating": 9,
-    "summary": "Quiet precision, clean seasonal dashi, and thoughtful pacing from start to finish.",
+    "rating": 8.3,
+    "summary": "Elevated and thoughtfully paced kaiseki menu tucked in a strip mall in Redmond.",
     "review": "Add your full tasting notes and favorite courses from Towa. Upload photos from your camera roll to feature them in the gallery or publish directly to @howard.eats.food.",
     "standoutDishes": [
       "Seasonal Sashimi",
@@ -43,7 +43,7 @@
     ],
     "instagramPosts": [],
     "updatedAt": "2026-12-19T11:50:49.413Z",
-    "cuisineSubtype": "Contemporary"
+    "cuisineSubtype": "Kaiseki"
   },
   {
     "id": "atoma-2026-06-24",
@@ -57,7 +57,7 @@
       "lat": 47.66119,
       "lng": -122.340092
     },
-    "rating": 9.2,
+    "rating": 7.5,
     "summary": "Intimate Wallingford dining room turning regional craft into playful, focused plates.",
     "review": "Thoughtful, expressive Pacific Northwest cooking set inside a warm converted Craftsman home. Inventive flavor pairings stay grounded in peak local seafood and produce.",
     "standoutDishes": [
@@ -80,8 +80,8 @@
       "lat": 48.853611,
       "lng": 2.38062
     },
-    "rating": 9.6,
-    "summary": "Effortless Parisian neo-bistro benchmark—inventive, light, and deeply seasonal.",
+    "rating": 8.2,
+    "summary": "Parisian neo-bistro with inventive small plates and a sedately paced menu.",
     "review": "Worth every bit of the reservation hunt on Rue de Charonne. Natural daylight across weathered oak tables, a relaxed rhythm in the room, and razor-sharp seasoning on every course—especially the seared scallop with charred baby leek and buckwheat.",
     "standoutDishes": [
       "Seared Scallop & Charred Leek",
@@ -104,9 +104,9 @@
       "lat": 47.55171,
       "lng": -122.278223
     },
-    "rating": 9.7,
-    "summary": "Deeply personal storytelling through Pacific Northwest ingredients and Filipino heritage.",
-    "review": "One of the most memorable and heartfelt tasting menus anywhere. Around the intimate counter in Hillman City, every course weaves Pacific Northwest farms and waters with Filipino flavors and history—highlighted by sweet Dungeness crab with bright calamansi.",
+    "rating": 7.9,
+    "summary": "Deeply personal storytelling accompanies your food through Pacific Northwest ingredients and Filipino heritage.",
+    "review": "The first thing you'll notice is that each plate is served to everyone at the counter via a choreographed simultaneous push from the carefully attentive waitstaff. The second is that every course is accompanied by a brief story highlighting a local of Filipino descent and how their story relates to the dish. It's definitely a 'general vibe' experience rather than being solely focused on the food, which is decent but probably not the highlight of the evening. Also, they do try to make the last course variably sized based on how full you are, which is a nice touch.",
     "standoutDishes": [
       "Dungeness Crab & Heirloom Squash",
       "Calamansi Reduction",
@@ -114,7 +114,7 @@
     ],
     "instagramPosts": [],
     "updatedAt": "2026-12-19T11:50:49.340Z",
-    "cuisineSubtype": "Filipino-American Tasting"
+    "cuisineSubtype": "Filipino Tasting"
   },
   {
     "id": "sai-sushi-2026-01-10",
@@ -128,16 +128,16 @@
       "lat": 47.62443,
       "lng": -122.3577
     },
-    "rating": 8.9,
-    "summary": "Clean cuts, balanced shari temperature, and an approachable neighborhood counter.",
-    "review": "A crisp early-January sushi dinner with well-seasoned rice and fresh seasonal fish. Add your favorite nigiri pieces and upload photos from the night.",
+    "rating": 9.1,
+    "summary": "An excellently-valued and approachable neighborhood counter omakase in Seattle's Queen Anne.",
+    "review": "I highly recommend SAI as a place to go for omakase beginners (or those who couldn't secure Taneda reservations). With a menu starting at $130 it's also an excellent value for what you get, including several highlight dishes. The service is good and you'll be screened off from your fellow dining parties via artfully placed dividers.",
     "standoutDishes": [
       "Chef Omakase Selection",
       "Seasonal Nigiri"
     ],
     "instagramPosts": [],
     "updatedAt": "2026-01-03T20:00:00Z",
-    "cuisineSubtype": "Edomae Sushi"
+    "cuisineSubtype": "Edomae Omakase"
   },
   {
     "id": "taneda-2025-09-26",
@@ -152,16 +152,18 @@
       "lng": -122.3213
     },
     "rating": 9.8,
-    "summary": "Nine-seat hinoki counter delivering Seattle’s pinnacle of kaiseki and aged nigiri.",
-    "review": "Hushed, meticulous, and unforgettable. Hideaki Taneda’s progression from delicate otsumami into warm akazu-seasoned nigiri is pure craft—the aged bluefin otoro practically dissolved on contact.",
+    "summary": "Nine-seat white birch counter serving 21 courses of immaculate sushi and kaiseki.",
+    "review": "A perennial contender on Reddit threads discussing \"best omakase in Seattle\", it's legendarily difficult to get a reservation here and I should know--I've been trying for years, so shoutouts to Casey for managing to secure one in two tries. She managed to get one for three, though, so Sam joined us for our trip to a this nondescript Capitol Hill hideaway. Taneda has nine seats, two seatings per day, and releases reservations once a month, which sell out in seconds.\n\nThe white birch counter is immaculate (heck, the whole place is so clean), wood accents abound from the hand sanitizer dispenser to the knife holders, and Chef Taneda is clearly a master of his art. Taneda actually serves a mix of sushi and kaiseki (combination tasting plates in addition to nigiri). I counted 21 courses and definitely left full. At $340 after service charge and tax, it's definitely spendy, but a one-of-a-kind experience. The blowtorched otoro is to die for and the fig wrapped in mochi may be one of my all-time favorite desserts.",
     "standoutDishes": [
-      "Aged Bluefin Otoro",
-      "Chawanmushi",
-      "Hokkaido Uni"
+      "Deep-fried greeneye (mehikari) atop sweet potato (\"Japanese fish and chips\")",
+      "Blowtorched otoro nigiri with a dab of applesauce",
+      "Smoked & seared king mackerel sashimi",
+      "Delicate dashi soup with crab in its own liver sauce & pine mushroom",
+      "Thin mochi-wrapped fig and red bean paste"
     ],
     "instagramPosts": [],
     "updatedAt": "2026-12-19T11:50:49.209Z",
-    "cuisineSubtype": "Kaiseki & Edomae Omakase"
+    "cuisineSubtype": "Kaiseki / Edomae Omakase"
   },
   {
     "id": "sushi-kashiba-2024-01-20",
@@ -175,13 +177,12 @@
       "lat": 47.60997,
       "lng": -122.34138
     },
-    "rating": 9.4,
+    "rating": 8.7,
     "summary": "Shiro Kashiba’s Pike Place institution celebrating Puget Sound shellfish and classic Edomae craft.",
-    "review": "Sitting at the counter right above Pike Place Market remains a quintessential Seattle dining experience. Local geoduck, spot prawn, and black cod shine alongside classic Japanese fish.",
+    "review": "Shiro is a Seattle legend whose legacy will live on for generations in the form of multiple omakase options in Seattle's dining scene. But this is the one that (as of 2024) he's still occasionally working at. Perched overlooking Pike Place Market, you'll find local geoduck, spot prawn, and black cod shine alongside classic Japanese fish. I personally didn't care too much for the geoduck (it's pretty chewy), but enjoyed most of the other nigiri pieces.",
     "standoutDishes": [
       "Puget Sound Geoduck",
-      "Black Cod Kasuzuke",
-      "Counter Omakase"
+      "Black Cod Kasuzuke"
     ],
     "instagramPosts": [],
     "updatedAt": "2026-12-19T11:50:48.705Z",
@@ -199,13 +200,12 @@
       "lat": 47.64309,
       "lng": -122.34675
     },
-    "rating": 9.5,
-    "summary": "Mid-century architectural grace overlooking Lake Union with timeless Pacific Northwest hospitality.",
-    "review": "From the sweeping cedar-and-glass view over Lake Union to unhurried, genuine hospitality, Canlis sets its own timeless standard. The seared wild sablefish with chanterelles and smoked dashi captured the region in a single bowl.",
+    "rating": 8.5,
+    "summary": "Exceptional Pacific Northwest hospitality in a stunningly-placed overlook above Lake Union.",
+    "review": "Canlis is particularly notable for their service, from the immediate direction to the restroom if you get up from your seat, to the carefully warmed jacket they'll hand back to you at the end of the night as you get back into the valet-driven car that they don't need any ticketing system for. Food: The Canlis salid is the mainstay of the menu, although in my opinion it's a bit too large for comfortable finishing. Chef Aisha Ibrahim (the first Filipina and female chef in the restaurant's history) brings a Asian touch to the classic menu.",
     "standoutDishes": [
       "Wild Sablefish & Chanterelles",
-      "Canlis Salad",
-      "Wagyu & Jus"
+      "Canlis Salad"
     ],
     "instagramPosts": [],
     "updatedAt": "2026-12-19T11:50:48.975Z",

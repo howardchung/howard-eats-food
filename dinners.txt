@@ -1,0 +1,67 @@
+Fine Dining & Upscale Dining Candidates (from Google Photos Takeout & Instagram Export)
+=======================================================================================
+Scanned: 17,797 Google Photos metadata entries (2019–2026) + Instagram export
+Already in src/data/restaurants.json (9): Firedoor, Towa, Atoma, Septime, Archipelago,
+SAI Sushi & Sake, Taneda, Sushi Kashiba, Canlis.
+
+STRONGEST NEW CANDIDATES
+------------------------
+
+1. Morimoto by Sea (Holland America Alaska Cruise)
+   - Date: 2024-08-17
+   - Photos: 9 (74 min, no GPS - at sea)
+   - Notes: Plated multi-course seafood dinner; praised as the highlight premium meal in Alaska trip recap.
+
+2. Bacchanal Buffet at Caesars Palace (Las Vegas, NV)
+   - Date: 2023-07-26
+   - Photos: 12 (101 min)
+   - Coordinates: 36.116072, -115.176214
+   - Notes: $80 splurge dinner with full 8-plate review already written in Instagram export (tri-tip with peppercorn sauce, duros, pho, black garlic ramen, shrimp & grits, Vietnamese coffee coupe, etc.).
+
+3. The Buffet at Wynn (Las Vegas, NV)
+   - Date: 2021-09-25
+   - Photos: 10 (79 min)
+   - Coordinates: 36.127003, -115.165329
+   - Notes: $70 upscale Las Vegas buffet sampling 6+ cuisines.
+
+4. Kyochon Pilbang (Itaewon, Seoul, South Korea)
+   - Date: 2024-05-11
+   - Photos: 7 (32 min)
+   - Coordinates: 37.534119, 126.993885
+   - Notes: Upscale speakeasy-style fried chicken & craft beer flight (snowflake chicken, hoppy batter special, honey beer).
+
+5. Hikiniku To Come (VivoCity, Singapore)
+   - Date: 2026-09-06
+   - Photos: 5 (26 min)
+   - Coordinates: 1.263531, 103.822845
+   - Notes: Counter-service charcoal-grilled 100% Japanese beef hamburger steaks served over unlimited Hagama rice with condiments and raw egg.
+
+6. Lower Queen Anne Restaurant Week Dinner (Seattle, WA)
+   - Date: 2021-04-22
+   - Photos: 9 (46 min)
+   - Notes: 3-course Seattle Restaurant Week dinner (smoked trout & fingerling potato salad, pan-seared rockfish with pistachios & asparagus, beignets).
+
+7. Rome White-Tablecloth Italian Dinner (Rome, Italy)
+   - Date: 2026-09-10
+   - Photos: 4 (50 min)
+   - Coordinates: 41.907162, 12.496175
+   - Notes: Sit-down Italian dinner near Via Veneto (spaghetti alle vongole, tomato basil rigatoni).
+
+8. Peters Brauhaus (Cologne, Germany)
+   - Date: 2026-03-30
+   - Photos: 4 (59 min)
+   - Coordinates: 50.93949, 6.960445
+   - Notes: Classic Cologne Brauhaus dinner (schnitzel, Kölsch beer, apple strudel with sliced almonds and ice cream).
+
+BONUS / IN-FLIGHT BUSINESS CLASS DINING
+---------------------------------------
+
+9. Qatar Airways Business Class (DOH -> FCO)
+   - Date: 2026-09-08
+   - Photos: 18 (102 min, no GPS - in flight)
+   - Notes: Multi-course fine-dining-style cabin meal service.
+
+10. Air France Business Class (CDG -> IAD)
+    - Date: 2026-09-11
+    - Photos: 12 (149 min, no GPS - in flight)
+    - Notes: Multi-course business class cabin meal service.

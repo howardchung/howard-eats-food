@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0C0C0B" stroke="#272623" stroke-width="2" />
+  <!-- Fine-dining cloche handle / Michelin-inspired accent -->
+  <circle cx="32" cy="18.5" r="3" fill="#EB634E" />
+  <!-- Cloche dome -->
+  <path
+    d="M14 41C14 30.5 22.059 22 32 22C41.941 22 50 30.5 50 41H14Z"
+    stroke="#F3F1EC"
+    stroke-width="2.75"
+    stroke-linejoin="round"
+  />
+  <!-- Subtle highlight arc inside dome -->
+  <path
+    d="M21 35C22.4 30.8 25.8 27.6 30 26.8"
+    stroke="#EB634E"
+    stroke-width="2"
+    stroke-linecap="round"
+    opacity="0.85"
+  />
+  <!-- Serving platter base -->
+  <path
+    d="M10 45.5H54"
+    stroke="#F3F1EC"
+    stroke-width="3"
+    stroke-linecap="round"
+  />
+  <path
+    d="M20 49.5H44"
+    stroke="#9B968C"
+    stroke-width="2"
+    stroke-linecap="round"
+  />
+</svg>

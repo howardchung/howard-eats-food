@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Link2,
   Maximize2,
+  Star,
   X,
 } from 'lucide-react';
 import type { RestaurantEntry } from '../types/restaurant';
@@ -90,6 +91,9 @@ export function RestaurantPage({
   };
 
   const currentPhoto = restaurant.photos[activePhotoIndex];
+  const standoutPhotos = restaurant.photos
+    .map((photo, index) => ({ photo, index }))
+    .filter(({ photo }) => Boolean(photo.standout));
 
   return (
     <article className="mx-auto max-w-[1280px] px-5 pt-8 pb-16 sm:px-8 sm:pt-12 sm:pb-20">
@@ -248,8 +252,18 @@ export function RestaurantPage({
           {currentPhoto && (
             <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-[#272623] bg-[#151513] px-4 py-3">
               <div className="min-w-0">
-                {currentPhoto.dishName && (
-                  <p className="text-sm font-medium text-[#F3F1EC]">{currentPhoto.dishName}</p>
+                {(currentPhoto.dishName || currentPhoto.standout) && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {currentPhoto.dishName && (
+                      <p className="text-sm font-medium text-[#F3F1EC]">{currentPhoto.dishName}</p>
+                    )}
+                    {currentPhoto.standout && (
+                      <span className="inline-flex items-center gap-1 rounded bg-[#2A1B12] px-1.5 py-0.5 text-[11px] font-medium text-[#F2B56B]">
+                        <Star className="h-3 w-3 fill-current" aria-hidden="true" />
+                        Standout
+                      </span>
+                    )}
+                  </div>
                 )}
                 {currentPhoto.caption && (
                   <p className="mt-0.5 text-xs text-[#9B968C]">{currentPhoto.caption}</p>
@@ -280,6 +294,14 @@ export function RestaurantPage({
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover"
                   />
+                  {photo.standout && (
+                    <span
+                      title="Standout dish"
+                      className="absolute left-1 top-1 flex h-4 w-4 items-center justify-center rounded bg-[#0C0C0B]/80 text-[#F2B56B]"
+                    >
+                      <Star className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
@@ -301,16 +323,26 @@ export function RestaurantPage({
             </p>
           </div>
 
-          {restaurant.standoutDishes.length > 0 && (
+          {standoutPhotos.length > 0 && (
             <div className="border-t border-[#272623] pt-6">
               <h2 className="text-xs font-medium text-[#9B968C]">Standout Dishes</h2>
               <ul className="mt-3 space-y-2 text-sm text-[#F3F1EC]">
-                {restaurant.standoutDishes.map((dish, idx) => (
-                  <li key={`${dish}-${idx}`} className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs tabular-nums text-[#8E897F]">
-                      0{idx + 1}.
-                    </span>
-                    <span>{dish}</span>
+                {standoutPhotos.map(({ photo, index }, idx) => (
+                  <li key={photo.id}>
+                    <button
+                      type="button"
+                      onClick={() => setActivePhotoIndex(index)}
+                      className={`group flex w-full items-baseline gap-3 text-left transition-colors cursor-pointer ${
+                        activePhotoIndex === index
+                          ? 'text-[#EB634E]'
+                          : 'text-[#F3F1EC] hover:text-[#EB634E]'
+                      }`}
+                    >
+                      <span className="font-mono text-xs tabular-nums text-[#8E897F]">
+                        0{idx + 1}.
+                      </span>
+                      <span>{photo.dishName || `Photo ${index + 1}`}</span>
+                    </button>
                   </li>
                 ))}
               </ul>

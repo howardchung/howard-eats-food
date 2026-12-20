@@ -33,7 +33,6 @@ export function AddRestaurantModal({
   const [ratingText, setRatingText] = useState('');
   const [summary, setSummary] = useState('');
   const [review, setReview] = useState('');
-  const [dishesText, setDishesText] = useState('');
   const [photoUrlInput, setPhotoUrlInput] = useState('');
   const [photos, setPhotos] = useState<RestaurantPhoto[]>([]);
   const [queueForInstagram, setQueueForInstagram] = useState(
@@ -113,11 +112,6 @@ export function AddRestaurantModal({
         ? Math.min(10, Math.max(0, Math.round(parsedRating * 10) / 10))
         : null;
 
-    const standoutDishes = dishesText
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
-
     const slug = name
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
@@ -135,7 +129,6 @@ export function AddRestaurantModal({
       rating: clampedRating,
       summary: summary.trim(),
       review: review.trim(),
-      standoutDishes,
       photos,
       publishToInstagram: queueForInstagram && photos.length > 0,
       instagramPosts: [],
@@ -348,20 +341,6 @@ export function AddRestaurantModal({
               onChange={(e) => setReview(e.target.value)}
               placeholder="Share what stood out from the meal..."
               className="mt-1.5 w-full rounded-md border border-[#32302C] bg-[#0C0C0B] px-3 py-2 text-sm leading-relaxed text-[#F3F1EC] placeholder:text-[#7D786F] focus:border-[#EB634E] focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="add-dishes" className="block text-xs font-medium text-[#F3F1EC]">
-              Standout Dishes (comma-separated)
-            </label>
-            <input
-              id="add-dishes"
-              type="text"
-              value={dishesText}
-              onChange={(e) => setDishesText(e.target.value)}
-              placeholder="Dry-aged duck, Uni toast, Roasted heirloom carrots"
-              className="mt-1.5 w-full rounded-md border border-[#32302C] bg-[#0C0C0B] px-3 py-2 text-sm text-[#F3F1EC] placeholder:text-[#7D786F] focus:border-[#EB634E] focus:outline-none"
             />
           </div>
 

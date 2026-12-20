@@ -3,14 +3,15 @@ export interface RestaurantPhoto {
   url: string;
   caption: string;
   dishName: string;
+  standout?: boolean;
   uploadedAt: string;
 }
 
 /**
  * Optional photo metadata entry stored in src/data/restaurants.json.
  * Photos placed in public/photos/<restaurant-id>/ are auto-discovered at build/dev time;
- * entries only need to be listed in JSON when specifying a custom dishName/caption
- * or linking an external photo URL.
+ * entries only need to be listed in JSON when specifying a custom dishName/caption,
+ * marking a standout dish, or linking an external photo URL.
  */
 export interface RestaurantPhotoOverride {
   file?: string;
@@ -18,6 +19,7 @@ export interface RestaurantPhotoOverride {
   id?: string;
   dishName?: string;
   caption?: string;
+  standout?: boolean;
   uploadedAt?: string;
 }
 
@@ -51,7 +53,6 @@ export interface RestaurantEntry {
   rating: number | null; // 0-10 scale
   summary: string;
   review: string;
-  standoutDishes: string[];
   photos: RestaurantPhoto[];
   coverPhotoUrl?: string;
   publishToInstagram?: boolean;

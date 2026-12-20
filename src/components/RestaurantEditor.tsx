@@ -127,9 +127,6 @@ export function RestaurantEditor({
   );
   const [summary, setSummary] = useState(restaurant?.summary ?? '');
   const [review, setReview] = useState(restaurant?.review ?? '');
-  const [dishesText, setDishesText] = useState(
-    restaurant ? restaurant.standoutDishes.join(', ') : '',
-  );
   const [savedNotice, setSavedNotice] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -158,7 +155,6 @@ export function RestaurantEditor({
     setRatingText(restaurant.rating !== null ? String(restaurant.rating) : '');
     setSummary(restaurant.summary);
     setReview(restaurant.review);
-    setDishesText(restaurant.standoutDishes.join(', '));
     setCaption(
       restaurant.instagramCaption?.trim() ||
         buildInstagramCaption(restaurant, autoPublishSettings),
@@ -400,17 +396,23 @@ export function RestaurantEditor({
     });
   };
 
+  const handleToggleStandoutPhoto = (photoId: string) => {
+    const nextPhotos = restaurant.photos.map((p) =>
+      p.id === photoId ? { ...p, standout: p.standout ? undefined : true } : p,
+    );
+    onUpdate({
+      ...restaurant,
+      photos: nextPhotos,
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
   const buildEditedEntry = (): RestaurantEntry => {
     const parsedRating = ratingText.trim() === '' ? null : Number(ratingText);
     const clampedRating =
       parsedRating !== null && !Number.isNaN(parsedRating)
         ? Math.min(10, Math.max(0, Math.round(parsedRating * 10) / 10))
         : null;
-
-    const standoutDishes = dishesText
-      .split(',')
-      .map((item) => item.trim())
-      .filter(Boolean);
 
     return {
       ...restaurant,
@@ -424,7 +426,6 @@ export function RestaurantEditor({
       rating: clampedRating,
       summary: summary.trim(),
       review: review.trim(),
-      standoutDishes,
       updatedAt: new Date().toISOString(),
     };
   };
@@ -856,20 +857,6 @@ export function RestaurantEditor({
               />
             </div>
 
-            <div>
-              <label htmlFor="edit-dishes" className="block text-xs font-medium text-[#F3F1EC]">
-                Standout Dishes (comma-separated)
-              </label>
-              <input
-                id="edit-dishes"
-                type="text"
-                value={dishesText}
-                onChange={(e) => setDishesText(e.target.value)}
-                placeholder="Aged Otoro, Seared Scallop, Smoked Dashi"
-                className="mt-1.5 w-full rounded-md border border-[#32302C] bg-[#0F0F0D] px-3 py-2 text-sm text-[#F3F1EC] placeholder:text-[#7D786F] focus:border-[#EB634E] focus:outline-none"
-              />
-            </div>
-
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#272623] pt-5">
               {!confirmDelete ? (
                 <button
@@ -1025,6 +1012,14 @@ export function RestaurantEditor({
                           referrerPolicy="no-referrer"
                           className="h-full w-full object-cover"
                         />
+                        {photo.standout && (
+                          <span
+                            title="Standout dish"
+                            className="absolute left-1 top-1 flex h-4 w-4 items-center justify-center rounded bg-[#0C0C0B]/85 text-[#F2B56B]"
+                          >
+                            <Star className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
+                          </span>
+                        )}
                         {isExcluded && (
                           <span
                             title="Excluded from Instagram"
@@ -1118,20 +1113,37 @@ export function RestaurantEditor({
                       aria-label="Photo caption"
                       className="w-full rounded-md border border-[#32302C] bg-[#151513] px-3 py-2 text-sm text-[#F3F1EC] placeholder:text-[#7D786F] focus:border-[#EB634E] focus:outline-none"
                     />
-                    <button
-                      type="button"
-                      onClick={() => handleToggleInstagramPhoto(currentPhoto.url)}
-                      className={`inline-flex min-h-[36px] w-full items-center justify-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                        excludedPhotoUrlSet.has(currentPhoto.url)
-                          ? 'border-[#D14935]/70 bg-[#2A1613] text-[#F59A8E] hover:bg-[#381C18]'
-                          : 'border-[#35332E] bg-[#151513] text-[#F3F1EC] hover:bg-[#22211E]'
-                      }`}
-                    >
-                      <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-                      {excludedPhotoUrlSet.has(currentPhoto.url)
-                        ? 'Excluded from Instagram (Click to Include)'
-                        : 'Exclude Photo from Instagram'}
-                    </button>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleStandoutPhoto(currentPhoto.id)}
+                        className={`inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                          currentPhoto.standout
+                            ? 'border-[#C79246]/70 bg-[#2A1F10] text-[#F2B56B] hover:bg-[#382915]'
+                            : 'border-[#35332E] bg-[#151513] text-[#F3F1EC] hover:bg-[#22211E]'
+                        }`}
+                      >
+                        <Star
+                          className={`h-3.5 w-3.5 ${currentPhoto.standout ? 'fill-current' : ''}`}
+                          aria-hidden="true"
+                        />
+                        {currentPhoto.standout ? 'Standout Dish' : 'Mark as Standout'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleInstagramPhoto(currentPhoto.url)}
+                        className={`inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                          excludedPhotoUrlSet.has(currentPhoto.url)
+                            ? 'border-[#D14935]/70 bg-[#2A1613] text-[#F59A8E] hover:bg-[#381C18]'
+                            : 'border-[#35332E] bg-[#151513] text-[#F3F1EC] hover:bg-[#22211E]'
+                        }`}
+                      >
+                        <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                        {excludedPhotoUrlSet.has(currentPhoto.url)
+                          ? 'Excluded from IG'
+                          : 'Exclude from IG'}
+                      </button>
+                    </div>
                   </div>
                 </div>
               )}

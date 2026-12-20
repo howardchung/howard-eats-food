@@ -50,6 +50,7 @@ export function hydrateRestaurantEntry(raw: RawRestaurantEntry): RestaurantEntry
         url: item.url.trim(),
         dishName: typeof item.dishName === 'string' ? item.dishName : '',
         caption: typeof item.caption === 'string' ? item.caption : '',
+        ...(item.standout ? { standout: true } : {}),
         uploadedAt: typeof item.uploadedAt === 'string' ? item.uploadedAt : '',
       });
     }
@@ -62,6 +63,7 @@ export function hydrateRestaurantEntry(raw: RawRestaurantEntry): RestaurantEntry
       url: `/photos/${raw.id}/${filename}`,
       dishName: typeof override?.dishName === 'string' ? override.dishName : '',
       caption: typeof override?.caption === 'string' ? override.caption : '',
+      ...(override?.standout ? { standout: true } : {}),
       uploadedAt: typeof override?.uploadedAt === 'string' ? override.uploadedAt : '',
     };
   });
@@ -132,7 +134,6 @@ export function hydrateRestaurantEntry(raw: RawRestaurantEntry): RestaurantEntry
       : { instagramExcludedPhotoUrls: undefined }),
     photos: mergedPhotos,
     instagramPosts: Array.isArray(raw.instagramPosts) ? raw.instagramPosts : [],
-    standoutDishes: Array.isArray(raw.standoutDishes) ? raw.standoutDishes : [],
   };
 }
 
@@ -273,9 +274,13 @@ export function buildInstagramCaption(
     lines.push(restaurant.summary.trim());
   }
 
-  if (restaurant.standoutDishes.length > 0) {
+  const standoutDishes = restaurant.photos
+    .filter((p) => p.standout)
+    .map((p) => p.dishName.trim())
+    .filter(Boolean);
+  if (standoutDishes.length > 0) {
     lines.push('');
-    lines.push(`Highlights: ${restaurant.standoutDishes.join(', ')}`);
+    lines.push(`Highlights: ${standoutDishes.join(', ')}`);
   }
 
   const cityTag = `#${restaurant.city.toLowerCase().replace(/[^a-z0-9]/g, '')}food`;
@@ -297,9 +302,10 @@ export function serializeRestaurantsJson(restaurants: RestaurantEntry[]): string
     for (const photo of restaurant.photos) {
       const dishName = photo.dishName.trim();
       const caption = photo.caption.trim();
+      const standout = Boolean(photo.standout);
 
       if (photo.url.startsWith(dirPrefix)) {
-        if (!dishName && !caption) {
+        if (!dishName && !caption && !standout) {
           continue;
         }
         const override: RestaurantPhotoOverride = {
@@ -307,9 +313,12 @@ export function serializeRestaurantsJson(restaurants: RestaurantEntry[]): string
         };
         if (dishName) override.dishName = dishName;
         if (caption) override.caption = caption;
+        if (standout) override.standout = true;
         serializedPhotos.push(override);
       } else {
-        serializedPhotos.push(photo);
+        serializedPhotos.push(
+          standout ? { ...photo, standout: true } : { ...photo, standout: undefined },
+        );
       }
     }
 

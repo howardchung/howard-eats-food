@@ -235,7 +235,10 @@ export default function App({ initialUrl }: AppProps = {}) {
         (r.cuisineSubtype?.toLowerCase().includes(q) ?? false) ||
         r.neighborhood.toLowerCase().includes(q) ||
         r.review.toLowerCase().includes(q) ||
-        r.standoutDishes.some((d) => d.toLowerCase().includes(q))
+        r.photos.some(
+          (p) =>
+            p.dishName.toLowerCase().includes(q) || p.caption.toLowerCase().includes(q),
+        )
       );
     });
 

@@ -125,9 +125,14 @@ function buildCaption(entry) {
     lines.push(entry.summary.trim());
   }
 
-  if (Array.isArray(entry.standoutDishes) && entry.standoutDishes.length > 0) {
+  const standoutDishes = Array.isArray(entry.photos)
+    ? entry.photos
+        .filter((p) => p && p.standout && typeof p.dishName === 'string' && p.dishName.trim())
+        .map((p) => p.dishName.trim())
+    : [];
+  if (standoutDishes.length > 0) {
     lines.push('');
-    lines.push(`Highlights: ${entry.standoutDishes.join(', ')}`);
+    lines.push(`Highlights: ${standoutDishes.join(', ')}`);
   }
 
   const cityTag = `#${String(entry.city || '')

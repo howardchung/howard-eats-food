@@ -282,10 +282,14 @@ export function buildInstagramCaption(
   lines.push(metaParts.join(' · '));
   lines.push('');
 
-  if (restaurant.review.trim()) {
-    lines.push(restaurant.review.trim());
-  } else if (restaurant.summary.trim()) {
-    lines.push(restaurant.summary.trim());
+  const trimmedSummary = restaurant.summary.trim();
+  const trimmedReview = restaurant.review.trim();
+  if (trimmedSummary) {
+    lines.push(trimmedSummary);
+  }
+  if (trimmedReview && trimmedReview !== trimmedSummary) {
+    if (trimmedSummary) lines.push('');
+    lines.push(trimmedReview);
   }
 
   const standoutDishes = restaurant.photos

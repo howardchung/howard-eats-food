@@ -119,10 +119,14 @@ function buildCaption(entry) {
   lines.push(meta.join(' · '));
   lines.push('');
 
-  if (entry.review?.trim()) {
-    lines.push(entry.review.trim());
-  } else if (entry.summary?.trim()) {
-    lines.push(entry.summary.trim());
+  const trimmedSummary = entry.summary?.trim() || '';
+  const trimmedReview = entry.review?.trim() || '';
+  if (trimmedSummary) {
+    lines.push(trimmedSummary);
+  }
+  if (trimmedReview && trimmedReview !== trimmedSummary) {
+    if (trimmedSummary) lines.push('');
+    lines.push(trimmedReview);
   }
 
   const standoutDishes = Array.isArray(entry.photos)

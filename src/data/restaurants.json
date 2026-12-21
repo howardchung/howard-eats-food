@@ -355,17 +355,16 @@
     },
     "rating": 7.9,
     "summary": "Deeply personal storytelling accompanies your food through Pacific Northwest ingredients and Filipino heritage.",
-    "review": "The first thing you'll notice is that each plate is served to everyone at the counter via a choreographed simultaneous push from the carefully attentive waitstaff. The second is that every course is accompanied by a brief story highlighting a local of Filipino descent and how their story relates to the dish. It's definitely a 'general vibe' experience rather than being solely focused on the food, which is decent but probably not the highlight of the evening. Also, they do try to make the last course variably sized based on how full you are, which is a nice touch. And as is common in Filipino restaurants, they give you a dessert to take home to enjoy and remember the $300 you spent on dinner.",
+    "review": "The first thing you'll notice is that each plate is served to everyone at the counter via a choreographed simultaneous push from the carefully attentive waitstaff. The second is that every course is accompanied by a brief story highlighting a local of Filipino descent and how their story relates to the dish. \n\nIt's definitely a 'general vibe' experience rather than being solely focused on the food, which is decent but probably not the highlight of the evening. Also, they do try to make the last course variably sized based on how full you are, which is a nice touch. And as is common in Filipino restaurants, they give you a dessert to take home to enjoy and remember the $300 you spent on dinner. The card is cute is still on my fridge!",
     "instagramPosts": [],
-    "updatedAt": "2026-12-19T11:50:49.340Z",
-    "cuisineSubtype": "Filipino Tasting",
+    "updatedAt": "2026-12-21T06:08:55.097Z",
+    "cuisineSubtype": "Filipino Tasting with Stories",
     "coverPhotoUrl": "/photos/archipelago-2026-02-13/pxl_20260214_051653431.jpg",
     "photos": [
       {
         "file": "pxl_20260214_045342580.jpg",
         "dishName": "Pandesal & Tinola Broth",
-        "caption": "A single golden pandesal roll plated on dark stoneware with a smear of cultured butter alongside a small glass mug of tinola broth.",
-        "standout": true
+        "caption": "A single golden pandesal roll plated on dark stoneware with a smear of cultured butter alongside a small glass mug of tinola broth."
       },
       {
         "file": "pxl_20260214_045830266.jpg",
@@ -391,13 +390,13 @@
       {
         "file": "pxl_20260214_054056743.jpg",
         "dishName": "Alaskan Sablefish & Choco Talong",
-        "caption": "Crisp-skinned Alaskan sablefish resting over dark choco talong sauce and Mountain Rose apple sinigang pula on a wide ivory plate.",
-        "standout": true
+        "caption": "Crisp-skinned Alaskan sablefish resting over dark choco talong sauce and Mountain Rose apple sinigang pula on a wide ivory plate."
       },
       {
         "file": "pxl_20260214_055842661.jpg",
         "dishName": "Smoked Pork Loin & Tinapa Rice",
-        "caption": "Sliced smoked pork loin and a charred pork rib served with tinapa wild rice, golden chanterelles, apple Orosa sauce, and pickled radicchio."
+        "caption": "Sliced smoked pork loin and a charred pork rib served with tinapa wild rice, golden chanterelles, apple Orosa sauce, and pickled radicchio.",
+        "standout": true
       },
       {
         "file": "pxl_20260214_061145750.jpg",

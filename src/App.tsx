@@ -111,10 +111,18 @@ export default function App({ initialUrl }: AppProps = {}) {
     let cancelled = false;
     setGithubBusy('verifying');
     verifyGitHubAccess(savedConfig, savedToken)
-      .then((info) => {
+      .then(async (info) => {
         if (cancelled) return;
         if (info.canPush) {
           setGithubRepoInfo(info);
+          try {
+            const remoteRestaurants = await pullRestaurantsFromGitHub(savedConfig, savedToken);
+            if (!cancelled) {
+              setRestaurants(remoteRestaurants);
+            }
+          } catch {
+            // Keep bundled restaurants if initial background sync fails
+          }
         } else {
           setGithubError(
             `Saved token has read-only access to ${info.fullName}. Grant "Contents: Read and write" permission and reconnect.`,

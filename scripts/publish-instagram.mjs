@@ -314,7 +314,68 @@ async function resolveAccount() {
   };
 }
 
-async function publishRestaurant(entry, account) {
+async function fetchRecentInstagramMedia(account) {
+  try {
+    const userSegment = encodeURIComponent(account.igUserId);
+    const data = await igGet(`/${userSegment}/media`, {
+      fields: 'id,caption,permalink,timestamp,media_type',
+      limit: '25',
+    });
+    return Array.isArray(data.data) ? data.data : [];
+  } catch {
+    return [];
+  }
+}
+
+function findMatchingExistingPost(entry, caption, recentMedia) {
+  if (!Array.isArray(recentMedia) || recentMedia.length === 0) return null;
+
+  const normalizedCaption = caption.trim();
+  const captionLines = normalizedCaption
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const expectedTitleLine = (captionLines[0] || '').toLowerCase();
+  const formattedDate = entry.visitDate ? formatVisitDate(entry.visitDate).toLowerCase() : '';
+
+  for (const media of recentMedia) {
+    if (!media || typeof media.caption !== 'string') continue;
+    const remoteCaption = media.caption.trim();
+    if (!remoteCaption) continue;
+
+    if (remoteCaption === normalizedCaption) {
+      return media;
+    }
+
+    const remoteLines = remoteCaption
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
+    const remoteTitleLine = (remoteLines[0] || '').toLowerCase();
+    const remoteMetaLine = (remoteLines[1] || '').toLowerCase();
+
+    if (
+      expectedTitleLine &&
+      remoteTitleLine === expectedTitleLine &&
+      (!formattedDate || remoteMetaLine.includes(formattedDate))
+    ) {
+      return media;
+    }
+  }
+
+  return null;
+}
+
+async function publishRestaurant(entry, account, recentMedia) {
+  if (Array.isArray(entry.instagramPosts) && entry.instagramPosts.length > 0) {
+    console.log(
+      `Skipping "${entry.name}" — already recorded as published (${entry.instagramPosts[0].permalink || entry.instagramPosts[0].mediaId}). Clearing publishToInstagram flag.`,
+    );
+    entry.publishToInstagram = false;
+    entry.updatedAt = new Date().toISOString();
+    return true;
+  }
+
   const photoUrls = getRestaurantPhotoUrls(entry);
   if (photoUrls.length === 0) {
     console.log(`Skipping "${entry.name}" — no included photos found for Instagram.`);
@@ -329,6 +390,34 @@ async function publishRestaurant(entry, account) {
 
   const publicUrls = photoUrls.map((url) => resolvePublicPhotoUrl(url));
   const caption = buildCaption(entry);
+
+  const existingLivePost = findMatchingExistingPost(entry, caption, recentMedia);
+  if (existingLivePost?.id) {
+    const existingRecord = {
+      mediaId: String(existingLivePost.id),
+      permalink:
+        existingLivePost.permalink || `https://www.instagram.com/${account.username}/`,
+      publishedAt: existingLivePost.timestamp || new Date().toISOString(),
+      caption: existingLivePost.caption || caption,
+      mediaType:
+        existingLivePost.media_type === 'CAROUSEL_ALBUM' || publicUrls.length > 1
+          ? 'CAROUSEL'
+          : 'IMAGE',
+      username: account.username,
+      photoCount: publicUrls.length,
+    };
+    entry.instagramPosts = [
+      existingRecord,
+      ...(Array.isArray(entry.instagramPosts) ? entry.instagramPosts : []),
+    ];
+    entry.publishToInstagram = false;
+    entry.updatedAt = new Date().toISOString();
+    console.log(
+      `Skipping duplicate publish for "${entry.name}" — already live on @${account.username}: ${existingRecord.permalink}`,
+    );
+    return true;
+  }
+
   const userSegment = encodeURIComponent(account.igUserId);
   let creationId;
 
@@ -404,16 +493,20 @@ async function main() {
   }
 
   const account = await resolveAccount();
-  let publishedCount = 0;
+  const recentMedia = await fetchRecentInstagramMedia(account);
+  let updatedCount = 0;
 
   for (const entry of queued) {
-    const ok = await publishRestaurant(entry, account);
-    if (ok) publishedCount += 1;
+    const ok = await publishRestaurant(entry, account, recentMedia);
+    if (ok) {
+      updatedCount += 1;
+      // Persist immediately after each entry so partial runs can never duplicate earlier posts
+      fs.writeFileSync(RESTAURANTS_PATH, `${JSON.stringify(restaurants, null, 2)}\n`, 'utf8');
+    }
   }
 
-  if (publishedCount > 0) {
-    fs.writeFileSync(RESTAURANTS_PATH, `${JSON.stringify(restaurants, null, 2)}\n`, 'utf8');
-    console.log(`Updated src/data/restaurants.json with ${publishedCount} published post(s).`);
+  if (updatedCount > 0) {
+    console.log(`Updated src/data/restaurants.json for ${updatedCount} entry/entries.`);
   }
 }
 

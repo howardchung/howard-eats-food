@@ -326,6 +326,21 @@ export async function commitJournalToGitHub({
   );
   const baseTreeSha = commitData.tree.sha;
 
+  // 1b. Read remote src/data/restaurants.json at HEAD so browser commits never erase
+  // instagramPosts recorded by GitHub Actions or accidentally re-queue published entries.
+  const remoteById = new Map<string, RestaurantEntry>();
+  try {
+    const remoteList = await pullRestaurantsFromGitHub(
+      { owner, repo, branch: headCommitSha },
+      token,
+    );
+    for (const remoteEntry of remoteList) {
+      remoteById.set(remoteEntry.id, remoteEntry);
+    }
+  } catch {
+    // Proceed cleanly if src/data/restaurants.json does not exist remotely yet
+  }
+
   // 2. Upload inline data URL photos as Git blobs and replace URLs with public raw GitHub URLs
   const treeEntries: Array<{
     path: string;
@@ -409,8 +424,30 @@ export async function commitJournalToGitHub({
       ? restaurant.instagramExcludedPhotoUrls.map((u) => urlRemap.get(u)?.repoUrl ?? u)
       : undefined;
 
+    const remoteEntry = remoteById.get(restaurant.id);
+    const localPostIds = new Set(restaurant.instagramPosts.map((p) => p.mediaId));
+    const remotePosts = remoteEntry?.instagramPosts ?? [];
+    const hasNewRemotePost = remotePosts.some((p) => !localPostIds.has(p.mediaId));
+
+    const mergedPostsMap = new Map(restaurant.instagramPosts.map((p) => [p.mediaId, p]));
+    for (const remotePost of remotePosts) {
+      if (!mergedPostsMap.has(remotePost.mediaId)) {
+        mergedPostsMap.set(remotePost.mediaId, remotePost);
+      }
+    }
+    const mergedInstagramPosts = Array.from(mergedPostsMap.values()).sort((a, b) =>
+      b.publishedAt.localeCompare(a.publishedAt),
+    );
+
+    const safePublishToInstagram =
+      hasNewRemotePost || mergedInstagramPosts.length > 0
+        ? false
+        : restaurant.publishToInstagram;
+
     updatedRestaurants.push({
       ...restaurant,
+      instagramPosts: mergedInstagramPosts,
+      publishToInstagram: safePublishToInstagram,
       photos: nextPhotos,
       ...(nextCoverUrl ? { coverPhotoUrl: nextCoverUrl } : {}),
       ...(nextSelectedUrls ? { instagramPhotoUrls: nextSelectedUrls } : {}),
@@ -418,6 +455,8 @@ export async function commitJournalToGitHub({
     });
     repoRestaurants.push({
       ...restaurant,
+      instagramPosts: mergedInstagramPosts,
+      publishToInstagram: safePublishToInstagram,
       photos: repoPhotos,
       ...(repoCoverUrl ? { coverPhotoUrl: repoCoverUrl } : {}),
       ...(repoSelectedUrls ? { instagramPhotoUrls: repoSelectedUrls } : {}),

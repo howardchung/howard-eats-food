@@ -449,11 +449,33 @@
     },
     "rating": 9.1,
     "summary": "An excellently-valued and approachable neighborhood counter omakase in Seattle's Queen Anne.",
-    "review": "I highly recommend SAI as a place to go for omakase beginners (or those who couldn't secure Taneda reservations). With a menu starting at $130 it's also an excellent value for what you get, including several highlight dishes. The service is good and you'll be screened off from your fellow dining parties via artfully placed dividers.",
+    "review": "I highly recommend SAI as a place to go for omakase beginners (or those who couldn't secure Taneda reservations). With a menu starting at $130 it's also an excellent value for what you get, including several highlight dishes. The service is good and you'll be screened off from your fellow dining parties via artfully placed dividers. (Once upon a time each party had the entire place to themselves, but alas no longer).\n\nThe cod comes on its own little mini-warmer which was cute, and the nigiri is generally excellent. I didn't quite enjoy the miso soup or the handroll quite as much, but don't let that dissaude you from coming here!",
     "instagramPosts": [],
-    "updatedAt": "2026-01-03T20:00:00Z",
+    "updatedAt": "2026-12-21T06:14:05.352Z",
     "cuisineSubtype": "Edomae Omakase",
-    "coverPhotoUrl": "/photos/sai-sushi-2026-01-10/pxl_20260111_040030311.jpg",
+    "coverPhotoUrl": "/photos/sai-sushi-2026-01-10/pxl_20260111_041819852.jpg",
+    "instagramPhotoUrls": [
+      "/photos/sai-sushi-2026-01-10/pxl_20260111_041819852.jpg",
+      "/photos/sai-sushi-2026-01-10/pxl_20260111_040030311.jpg",
+      "/photos/sai-sushi-2026-01-10/pxl_20260111_033724257.jpg",
+      "/photos/sai-sushi-2026-01-10/pxl_20260111_034716931.jpg",
+      "/photos/sai-sushi-2026-01-10/pxl_20260111_035306067.jpg",
+      "/photos/sai-sushi-2026-01-10/pxl_20260111_040718389.jpg",
+      "/photos/sai-sushi-2026-01-10/pxl_20260111_041216562.jpg",
+      "/photos/sai-sushi-2026-01-10/pxl_20260111_041454555.jpg",
+      "/photos/sai-sushi-2026-01-10/pxl_20260111_042037180.jpg",
+      "/photos/sai-sushi-2026-01-10/pxl_20260111_042555175.jpg",
+      "/photos/sai-sushi-2026-01-10/pxl_20260111_043003412.jpg",
+      "/photos/sai-sushi-2026-01-10/pxl_20260111_043336567.jpg",
+      "/photos/sai-sushi-2026-01-10/pxl_20260111_043652930.jpg",
+      "/photos/sai-sushi-2026-01-10/pxl_20260111_043909050.jpg",
+      "/photos/sai-sushi-2026-01-10/pxl_20260111_044309389.jpg",
+      "/photos/sai-sushi-2026-01-10/pxl_20260111_044821448.jpg",
+      "/photos/sai-sushi-2026-01-10/pxl_20260111_045154986.jpg",
+      "/photos/sai-sushi-2026-01-10/pxl_20260111_045849671.jpg",
+      "/photos/sai-sushi-2026-01-10/pxl_20260111_050526609.jpg",
+      "/photos/sai-sushi-2026-01-10/pxl_20260111_051017484.jpg"
+    ],
     "photos": [
       {
         "file": "pxl_20260111_033724257.jpg",
@@ -473,8 +495,7 @@
       {
         "file": "pxl_20260111_040030311.jpg",
         "dishName": "Gindara Kasuzuke (Black Cod)",
-        "caption": "Sake-lees marinated black cod grilled and served over sliced lemon and squash on a small wire rack beside a dish of spinach with macadamia nuts and sesame.",
-        "standout": true
+        "caption": "Sake-lees marinated black cod grilled and served over sliced lemon and squash on a small wire rack beside a dish of spinach with macadamia nuts and sesame."
       },
       {
         "file": "pxl_20260111_040718389.jpg",
@@ -494,7 +515,8 @@
       {
         "file": "pxl_20260111_041819852.jpg",
         "dishName": "Isaki (Threeline Grunt) Nigiri",
-        "caption": "Glossy slice of threeline grunt over aged red-vinegar shari finished with a dab of dark savory condiment."
+        "caption": "Glossy slice of threeline grunt over aged red-vinegar shari finished with a dab of dark savory condiment.",
+        "standout": true
       },
       {
         "file": "pxl_20260111_042037180.jpg",
@@ -509,7 +531,8 @@
       {
         "file": "pxl_20260111_043003412.jpg",
         "dishName": "Seki-Aji (Japanese Mackerel) Nigiri",
-        "caption": "Silver-edged Seki mackerel served over red-vinegar rice and garnished with curled scallions and finely grated ginger."
+        "caption": "Silver-edged Seki mackerel served over red-vinegar rice and garnished with curled scallions and finely grated ginger.",
+        "standout": true
       },
       {
         "file": "pxl_20260111_043336567.jpg",
@@ -529,8 +552,7 @@
       {
         "file": "pxl_20260111_044309389.jpg",
         "dishName": "Toro (Fatty Tuna) Nigiri",
-        "caption": "Deeply scored, marbled bluefin fatty tuna draped over red-vinegar shari with a light brush of soy glaze on a pale celadon plate.",
-        "standout": true
+        "caption": "Deeply scored, marbled bluefin fatty tuna draped over red-vinegar shari with a light brush of soy glaze on a pale celadon plate."
       },
       {
         "file": "pxl_20260111_044821448.jpg",

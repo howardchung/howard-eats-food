@@ -96,9 +96,13 @@ export function InstagramHub({
   const [patInput, setPatInput] = useState('');
   const [commitMessage, setCommitMessage] = useState('');
   const [pullSuccess, setPullSuccess] = useState(false);
+  const [expandInstagramSignal, setExpandInstagramSignal] = useState(0);
 
   const openInEditor = (restaurant: RestaurantEntry, scrollToInstagram = false) => {
     onSelectRestaurant(restaurant.id);
+    if (scrollToInstagram) {
+      setExpandInstagramSignal((n) => n + 1);
+    }
     window.setTimeout(() => {
       const targetId = scrollToInstagram ? 'instagram-preview-section' : 'restaurant-editor';
       document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
@@ -235,6 +239,7 @@ export function InstagramHub({
           <RestaurantEditor
             restaurants={restaurants}
             selectedRestaurantId={selectedRestaurantId}
+            expandInstagramSignal={expandInstagramSignal}
             autoPublishSettings={settings}
             githubConnected={githubConnected}
             githubCommitting={githubBusy === 'committing'}
@@ -244,7 +249,6 @@ export function InstagramHub({
             onUpdate={onUpdateRestaurant}
             onDelete={onDeleteRestaurant}
             onCommitToGitHub={onCommitToGitHub}
-            onExportJson={() => downloadRestaurantsJson(restaurants)}
             onViewPublicPage={onViewRestaurant}
           />
         </div>

@@ -3,10 +3,10 @@ import {
   AlertTriangle,
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Copy,
-  Download,
   ExternalLink,
   EyeOff,
   GitBranch,
@@ -31,6 +31,7 @@ import { MonographArtwork } from './MonographArtwork';
 interface RestaurantEditorProps {
   restaurants: RestaurantEntry[];
   selectedRestaurantId: string | null;
+  expandInstagramSignal?: number;
   autoPublishSettings: AutoPublishSettings;
   githubConnected: boolean;
   githubCommitting: boolean;
@@ -43,13 +44,13 @@ interface RestaurantEditorProps {
     commitMessage?: string,
     overrideEntry?: RestaurantEntry,
   ) => Promise<boolean>;
-  onExportJson: () => void;
   onViewPublicPage: (restaurantId: string) => void;
 }
 
 export function RestaurantEditor({
   restaurants,
   selectedRestaurantId,
+  expandInstagramSignal = 0,
   autoPublishSettings,
   githubConnected,
   githubCommitting,
@@ -59,7 +60,6 @@ export function RestaurantEditor({
   onUpdate,
   onDelete,
   onCommitToGitHub,
-  onExportJson,
   onViewPublicPage,
 }: RestaurantEditorProps) {
   const [filterQuery, setFilterQuery] = useState('');
@@ -93,8 +93,15 @@ export function RestaurantEditor({
     restaurant && restaurant.rating !== null ? String(restaurant.rating) : '',
   );
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [igExpanded, setIgExpanded] = useState(false);
   const [igPreviewIndex, setIgPreviewIndex] = useState(0);
   const [copiedCaption, setCopiedCaption] = useState(false);
+
+  useEffect(() => {
+    if (expandInstagramSignal > 0) {
+      setIgExpanded(true);
+    }
+  }, [expandInstagramSignal]);
 
   useEffect(() => {
     if (!restaurant) return;
@@ -802,124 +809,60 @@ export function RestaurantEditor({
             </label>
             <textarea
               id="edit-review"
-              rows={7}
+              rows={8}
               value={restaurant.review}
               onChange={(e) => updateFields({ review: e.target.value })}
               placeholder="Write your full review, pacing impressions, wine pairings, and atmosphere notes..."
               className="mt-1.5 w-full rounded-md border border-[#32302C] bg-[#0F0F0D] px-3 py-2 text-sm leading-relaxed text-[#F3F1EC] placeholder:text-[#7D786F] focus:border-[#EB634E] focus:outline-none"
             />
           </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#272623] pt-4">
-            {!confirmDelete ? (
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(true)}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#F07C6C] hover:underline cursor-pointer"
-              >
-                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Delete Restaurant
-              </button>
-            ) : (
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-[#F07C6C]">Remove this entry?</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onDelete(restaurant.id);
-                    setConfirmDelete(false);
-                  }}
-                  className="rounded-md bg-[#B63524] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#CF3F2C] cursor-pointer"
-                >
-                  Confirm Delete
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmDelete(false)}
-                  className="rounded-md border border-[#35332E] bg-[#1B1A18] px-3 py-1.5 text-xs text-[#F3F1EC] hover:bg-[#262522] cursor-pointer"
-                >
-                  Cancel
-                </button>
-              </div>
-            )}
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              {githubConnected && (
-                <button
-                  type="button"
-                  disabled={githubCommitting}
-                  onClick={() =>
-                    void onCommitToGitHub(
-                      isQueued
-                        ? `Publish ${restaurant.name} to @howard.eats.food`
-                        : `Update ${restaurant.name}`,
-                      restaurant,
-                    )
-                  }
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-[#D14935] px-5 py-2 text-sm font-medium text-white whitespace-nowrap transition-colors hover:bg-[#E05A46] cursor-pointer disabled:opacity-50"
-                >
-                  <GitCommitHorizontal className="h-4 w-4" aria-hidden="true" />
-                  {githubCommitting ? 'Committing...' : 'Commit to GitHub'}
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={onExportJson}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-[#35332E] bg-[#1B1A18] px-4 py-2 text-sm font-medium text-[#F3F1EC] whitespace-nowrap transition-colors hover:bg-[#262522] cursor-pointer"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                Export JSON
-              </button>
-            </div>
-          </div>
-
-          {githubError && (
-            <p role="alert" className="text-xs text-[#F07C6C]">
-              {githubError}
-            </p>
-          )}
-          {lastGitHubCommit && (
-            <div className="flex items-center justify-between gap-2 rounded-md border border-[#224735] bg-[#10241A] px-3.5 py-2 text-xs text-[#6EE0A5]">
-              <span className="inline-flex items-center gap-1.5 font-medium">
-                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Committed <code className="font-mono">{lastGitHubCommit.sha.slice(0, 7)}</code>
-              </span>
-              <a
-                href={lastGitHubCommit.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-medium hover:underline"
-              >
-                View Commit
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              </a>
-            </div>
-          )}
         </div>
       </div>
 
-      {/* Section 2: Instagram Preview, Queue Toggle & Carousel Order */}
+      {/* Section 2: Expandable Instagram Preview, Queue Toggle & Carousel Order */}
       <div
         id="instagram-preview-section"
-        className="mt-8 scroll-mt-24 space-y-6 border-t border-[#272623] pt-8"
+        className="mt-8 scroll-mt-24 rounded-xl border border-[#272623] bg-[#121210]"
       >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2">
-              <Instagram className="h-4 w-4 text-[#EB634E]" aria-hidden="true" />
-              <h3 className="font-serif text-xl sm:text-2xl font-medium text-[#F3F1EC]">
-                Instagram Post Preview
-              </h3>
+        <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <button
+            type="button"
+            aria-expanded={igExpanded}
+            onClick={() => setIgExpanded((prev) => !prev)}
+            className="flex flex-1 items-center gap-3 text-left cursor-pointer"
+          >
+            <ChevronDown
+              className={`h-4 w-4 shrink-0 text-[#9B968C] transition-transform duration-200 ${
+                igExpanded ? 'rotate-180' : ''
+              }`}
+              aria-hidden="true"
+            />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <Instagram className="h-4 w-4 text-[#EB634E]" aria-hidden="true" />
+                <h3 className="font-serif text-lg sm:text-xl font-medium text-[#F3F1EC]">
+                  Instagram Post Preview
+                </h3>
+                <span
+                  className={`font-mono text-xs tabular-nums ${
+                    needsInstagramExclusions ? 'font-medium text-[#F07C6C]' : 'text-[#9B968C]'
+                  }`}
+                >
+                  · {selectedInstagramPhotos.length}/{MAX_INSTAGRAM_PHOTOS} photos
+                  {needsInstagramExclusions && ` (exclude ${excessInstagramPhotos})`}
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs text-[#9B968C]">
+                {igExpanded
+                  ? 'Click to collapse Instagram preview, caption editor, and slide ordering.'
+                  : 'Expand to preview your @howard.eats.food post, edit the caption, or reorder/exclude slides.'}
+              </p>
             </div>
-            <p className="mt-0.5 text-xs text-[#9B968C]">
-              Preview your @howard.eats.food post, adjust the caption or slide order, and toggle
-              queueing for the next GitHub push.
-            </p>
-          </div>
+          </button>
 
           {/* Instagram Queue Toggle Switch */}
           <label
-            className={`inline-flex items-center gap-3 rounded-xl border px-4 py-2.5 transition-colors ${
+            className={`inline-flex shrink-0 items-center gap-3 rounded-xl border px-3.5 py-2 transition-colors ${
               isQueued
                 ? 'border-[#D14935]/70 bg-[#2A1613]'
                 : 'border-[#32302C] bg-[#0F0F0D]'
@@ -961,6 +904,9 @@ export function RestaurantEditor({
             </span>
           </label>
         </div>
+
+        {igExpanded && (
+          <div className="space-y-6 border-t border-[#272623] p-4 sm:p-5">
 
         {needsInstagramExclusions && (
           <div
@@ -1359,6 +1305,87 @@ export function RestaurantEditor({
                 );
               })}
             </div>
+          </div>
+        )}
+          </div>
+        )}
+      </div>
+
+      {/* Footer Actions: Delete & Commit to GitHub */}
+      <div className="mt-6 space-y-3 border-t border-[#272623] pt-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          {!confirmDelete ? (
+            <button
+              type="button"
+              onClick={() => setConfirmDelete(true)}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#F07C6C] hover:underline cursor-pointer"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Delete Restaurant
+            </button>
+          ) : (
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-[#F07C6C]">Remove this entry?</span>
+              <button
+                type="button"
+                onClick={() => {
+                  onDelete(restaurant.id);
+                  setConfirmDelete(false);
+                }}
+                className="rounded-md bg-[#B63524] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#CF3F2C] cursor-pointer"
+              >
+                Confirm Delete
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(false)}
+                className="rounded-md border border-[#35332E] bg-[#1B1A18] px-3 py-1.5 text-xs text-[#F3F1EC] hover:bg-[#262522] cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
+
+          {githubConnected && (
+            <button
+              type="button"
+              disabled={githubCommitting}
+              onClick={() =>
+                void onCommitToGitHub(
+                  isQueued
+                    ? `Publish ${restaurant.name} to @howard.eats.food`
+                    : `Update ${restaurant.name}`,
+                  restaurant,
+                )
+              }
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-[#D14935] px-5 py-2 text-sm font-medium text-white whitespace-nowrap transition-colors hover:bg-[#E05A46] cursor-pointer disabled:opacity-50"
+            >
+              <GitCommitHorizontal className="h-4 w-4" aria-hidden="true" />
+              {githubCommitting ? 'Committing...' : 'Commit to GitHub'}
+            </button>
+          )}
+        </div>
+
+        {githubError && (
+          <p role="alert" className="text-xs text-[#F07C6C]">
+            {githubError}
+          </p>
+        )}
+        {lastGitHubCommit && (
+          <div className="flex items-center justify-between gap-2 rounded-md border border-[#224735] bg-[#10241A] px-3.5 py-2 text-xs text-[#6EE0A5]">
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Committed <code className="font-mono">{lastGitHubCommit.sha.slice(0, 7)}</code>
+            </span>
+            <a
+              href={lastGitHubCommit.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-medium hover:underline"
+            >
+              View Commit
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            </a>
           </div>
         )}
       </div>

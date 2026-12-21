@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ExternalLink } from 'lucide-react';
 import type { RestaurantEntry } from '../types/restaurant';
 
 interface ArchiveTableProps {
@@ -45,6 +45,16 @@ export function ArchiveTable({ restaurants, onSelect }: ArchiveTableProps) {
       }
     });
   }, [restaurants, sortKey, sortDir]);
+
+  const getLiveInstagramPost = (restaurant: RestaurantEntry) =>
+    restaurant.instagramPosts.find(
+      (post) => typeof post.permalink === 'string' && post.permalink.trim().startsWith('https://'),
+    );
+
+  const hasAnyLiveInstagramPost = useMemo(
+    () => sortedRestaurants.some((restaurant) => Boolean(getLiveInstagramPost(restaurant))),
+    [sortedRestaurants],
+  );
 
   const renderSortIcon = (key: ArchiveSortKey) => {
     if (sortKey !== key) {
@@ -125,7 +135,7 @@ export function ArchiveTable({ restaurants, onSelect }: ArchiveTableProps) {
                   </button>
                 </th>
                 <th className="py-3 px-4 font-medium text-right">Photos</th>
-                <th className="py-3 px-4 font-medium text-right">
+                <th className={`py-3 font-medium text-right ${hasAnyLiveInstagramPost ? 'px-4' : 'pl-4'}`}>
                   <button
                     type="button"
                     onClick={() => handleSort('rating')}
@@ -137,12 +147,14 @@ export function ArchiveTable({ restaurants, onSelect }: ArchiveTableProps) {
                     {renderSortIcon('rating')}
                   </button>
                 </th>
-                <th className="py-3 pl-4 font-medium text-right">Instagram</th>
+                {hasAnyLiveInstagramPost && (
+                  <th className="py-3 pl-4 font-medium text-right">Instagram</th>
+                )}
               </tr>
             </thead>
             <tbody className="divide-y divide-[#22211E] text-sm">
               {sortedRestaurants.map((restaurant) => {
-                const isPosted = restaurant.instagramPosts.length > 0;
+                const livePost = getLiveInstagramPost(restaurant);
                 return (
                   <tr
                     key={restaurant.id}
@@ -184,22 +196,31 @@ export function ArchiveTable({ restaurants, onSelect }: ArchiveTableProps) {
                     <td className="py-3.5 px-4 text-right font-mono text-xs tabular-nums text-[#9B968C]">
                       {restaurant.photos.length}
                     </td>
-                    <td className="py-3.5 px-4 text-right font-mono text-xs font-medium tabular-nums text-[#F3F1EC]">
+                    <td
+                      className={`py-3.5 text-right font-mono text-xs font-medium tabular-nums text-[#F3F1EC] ${
+                        hasAnyLiveInstagramPost ? 'px-4' : 'pl-4'
+                      }`}
+                    >
                       {restaurant.rating !== null ? `${restaurant.rating.toFixed(1)}/10` : '—'}
                     </td>
-                    <td className="py-3.5 pl-4 text-right whitespace-nowrap">
-                      {isPosted ? (
-                        <span className="inline-flex items-center justify-end gap-1 text-xs font-medium text-[#52C088]">
-                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          Posted
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center justify-end gap-1 text-xs text-[#9B968C] group-hover:text-[#F3F1EC]">
-                          Open
-                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </span>
-                      )}
-                    </td>
+                    {hasAnyLiveInstagramPost && (
+                      <td className="py-3.5 pl-4 text-right whitespace-nowrap">
+                        {livePost ? (
+                          <a
+                            href={livePost.permalink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center justify-end gap-1 text-xs font-medium text-[#EB634E] hover:underline underline-offset-4"
+                          >
+                            View Post
+                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                          </a>
+                        ) : (
+                          <span className="text-xs text-[#6E6A62]">—</span>
+                        )}
+                      </td>
+                    )}
                   </tr>
                 );
               })}

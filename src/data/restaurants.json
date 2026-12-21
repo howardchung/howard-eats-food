@@ -34,17 +34,6 @@
     ],
     "photos": [
       {
-        "file": "pxl_20260902_120514469.jpg",
-        "dishName": "Westholme Ribeye & Charred Onion",
-        "caption": "Three medium-rare slices of wood-grilled Westholme ribeye served beside a charred half onion dressed with wild garlic."
-      },
-      {
-        "file": "pxl_20260902_114455003.jpg",
-        "dishName": "Murray Cod & Pil-Pil Sauce",
-        "caption": "Crisp, blistered-skin Murray cod plated on a green stoneware dish with creamy pil-pil sauce and grilled asparagus topped with nasturtium leaves.",
-        "standout": true
-      },
-      {
         "file": "pxl_20260902_103838117.jpg",
         "dishName": "Firedoor Exterior Sign",
         "caption": "The black steel Firedoor blade sign illuminated from behind with a red glow against the brick facade at night."
@@ -80,6 +69,17 @@
         "caption": "Charred bone-in kangaroo tail set in a pool of rich brown mole sauce, accompanied by a warm wattleseed flatbread in the background."
       },
       {
+        "file": "pxl_20260902_114455003.jpg",
+        "dishName": "Murray Cod & Pil-Pil Sauce",
+        "caption": "Crisp, blistered-skin Murray cod plated on a green stoneware dish with creamy pil-pil sauce and grilled asparagus topped with nasturtium leaves.",
+        "standout": true
+      },
+      {
+        "file": "pxl_20260902_120514469.jpg",
+        "dishName": "Westholme Ribeye & Charred Onion",
+        "caption": "Three medium-rare slices of wood-grilled Westholme ribeye served beside a charred half onion dressed with wild garlic."
+      },
+      {
         "file": "pxl_20260902_122731493.jpg",
         "dishName": "Passionfruit Posset & Granita",
         "caption": "Creamy passionfruit posset topped with bright poorman's orange granita and yellow marigold petals in a shallow speckled bowl.",
@@ -103,26 +103,20 @@
     "michelinStars": 0,
     "visitDate": "2026-07-26",
     "city": "Seattle",
-    "neighborhood": "Redmond / Greater Seattle",
+    "neighborhood": "Redmond",
     "cuisine": "Japanese",
     "coordinates": {
       "lat": 47.667253,
       "lng": -122.102364
     },
-    "rating": 8.3,
+    "rating": 8,
     "summary": "Elevated and thoughtfully paced kaiseki menu tucked in a strip mall in Redmond.",
-    "review": "Add your full tasting notes and favorite courses from Towa. Upload photos from your camera roll to feature them in the gallery or publish directly to @howard.eats.food.",
+    "review": "I think I prefer omakase to kaiseki, although Towa got rave reviews from my friend Gisselle, so it warranted a trip out to Redmond. The A5 Wagyu salad was probably the highlight, with the black cod iron pot rice a close second.\n\nI've probably had better tempura at Tendon Kohaku, though, and the chilled somen was just OK. Very picturesque presentation, though!",
     "instagramPosts": [],
-    "updatedAt": "2026-12-19T11:50:49.413Z",
+    "updatedAt": "2026-12-21T05:36:35.124Z",
     "cuisineSubtype": "Kaiseki",
     "coverPhotoUrl": "/photos/towa-2026-07-26/pxl_20260727_022145718.jpg",
     "photos": [
-      {
-        "file": "pxl_20260727_022145718.jpg",
-        "dishName": "Seasonal Sashimi & Hokkaido Uni",
-        "caption": "Amberjack, bluefin akami, and horse mackerel sashimi arranged over crushed ice with a lacy tuile beside Hokkaido uni over savory egg custard.",
-        "standout": true
-      },
       {
         "file": "pxl_20260727_015856873.jpg",
         "dishName": "Towa Counter Place Setting",
@@ -137,6 +131,12 @@
         "file": "pxl_20260727_020701604.jpg",
         "dishName": "Chilled Somen with Young Sardines",
         "caption": "Chilled somen noodles in light dashi topped with simmered young sardines, glazed eggplant, greens, and toasted sesame in a cut-glass bowl."
+      },
+      {
+        "file": "pxl_20260727_022145718.jpg",
+        "dishName": "Seasonal Sashimi & Hokkaido Uni",
+        "caption": "Amberjack, bluefin akami, and horse mackerel sashimi arranged over crushed ice with a lacy tuile beside Hokkaido uni over savory egg custard.",
+        "standout": true
       },
       {
         "file": "pxl_20260727_023619959.jpg",
@@ -203,12 +203,6 @@
     "coverPhotoUrl": "/photos/atoma-2026-06-24/pxl_20260624_033553680.jpg",
     "photos": [
       {
-        "file": "pxl_20260624_033553680.jpg",
-        "dishName": "Halibut with Green Harissa",
-        "caption": "Roasted halibut coated in vibrant green harissa and served in a speckled bowl with wild morels, garlic dumplings, and fresh leaves.",
-        "standout": true
-      },
-      {
         "file": "pxl_20260624_030633804.jpg",
         "dishName": "Rosette Cookie & Radish Cake",
         "caption": "A crisp, flower-shaped rosette cookie in the foreground with the seared radish cake topped with pickled daikon and geoduck behind it."
@@ -227,6 +221,12 @@
         "file": "pxl_20260624_031634516.jpg",
         "dishName": "Griddled Crumpets & Butter",
         "caption": "Two golden, hole-studded crumpets served on a ceramic plate with a butter knife and a small dish of cultured butter with an amber center."
+      },
+      {
+        "file": "pxl_20260624_033553680.jpg",
+        "dishName": "Halibut with Green Harissa",
+        "caption": "Roasted halibut coated in vibrant green harissa and served in a speckled bowl with wild morels, garlic dumplings, and fresh leaves.",
+        "standout": true
       },
       {
         "file": "pxl_20260624_035533577.jpg",
@@ -255,11 +255,6 @@
     "cuisineSubtype": "Neo-Bistro",
     "coverPhotoUrl": "/photos/septime-2026-03-23/pxl_20260323_205713707.jpg",
     "photos": [
-      {
-        "file": "pxl_20260323_205713707.jpg",
-        "dishName": "Milk-Fed Lamb, Harissa & Spelt",
-        "caption": "Two rosy milk-fed lamb chops with jus and spiced harissa paired with a wooden bowl of spelt broth topped with fresh cilantro."
-      },
       {
         "file": "pxl_20260323_191630219.jpg",
         "dishName": "Smoked Onion & Root Broth",
@@ -309,6 +304,11 @@
         "standout": true
       },
       {
+        "file": "pxl_20260323_205713707.jpg",
+        "dishName": "Milk-Fed Lamb, Harissa & Spelt",
+        "caption": "Two rosy milk-fed lamb chops with jus and spiced harissa paired with a wooden bowl of spelt broth topped with fresh cilantro."
+      },
+      {
         "file": "pxl_20260323_213728630.jpg",
         "dishName": "Artisanal French Cheese Course",
         "caption": "Three wedges of artisanal French cheeses—aged alpine, ash-veined semi-soft, and fresh goat—served on an olive ceramic plate."
@@ -356,12 +356,6 @@
     "coverPhotoUrl": "/photos/archipelago-2026-02-13/pxl_20260214_051653431.jpg",
     "photos": [
       {
-        "file": "pxl_20260214_051653431.jpg",
-        "dishName": "Alaskan Singing Pink Scallops",
-        "caption": "Two raw Alaskan singing pink scallops served in their shells on evergreen sprigs with adobong dilaw potato mousse, herb oil, and fried dulse.",
-        "standout": true
-      },
-      {
         "file": "pxl_20260214_045342580.jpg",
         "dishName": "Pandesal & Tinola Broth",
         "caption": "A single golden pandesal roll plated on dark stoneware with a smear of cultured butter alongside a small glass mug of tinola broth.",
@@ -376,6 +370,12 @@
         "file": "pxl_20260214_051007056.jpg",
         "dishName": "Bagoong Puto & Black Wild Rice",
         "caption": "A glazed wedge of black wild rice cake garnished with herbs and plated beside bagoong puto sauce and parsnip sour cream."
+      },
+      {
+        "file": "pxl_20260214_051653431.jpg",
+        "dishName": "Alaskan Singing Pink Scallops",
+        "caption": "Two raw Alaskan singing pink scallops served in their shells on evergreen sprigs with adobong dilaw potato mousse, herb oil, and fried dulse.",
+        "standout": true
       },
       {
         "file": "pxl_20260214_053209449.jpg",
@@ -451,12 +451,6 @@
     "coverPhotoUrl": "/photos/sai-sushi-2026-01-10/pxl_20260111_040030311.jpg",
     "photos": [
       {
-        "file": "pxl_20260111_040030311.jpg",
-        "dishName": "Gindara Kasuzuke (Black Cod)",
-        "caption": "Sake-lees marinated black cod grilled and served over sliced lemon and squash on a small wire rack beside a dish of spinach with macadamia nuts and sesame.",
-        "standout": true
-      },
-      {
         "file": "pxl_20260111_033724257.jpg",
         "dishName": "January 2026 Omakase Menu",
         "caption": "Printed menu detailing the SAI Sushi & Sake January 2026 Preferred Omakase courses, dual-vinegar sushi rice preparation, and seasonal ingredients."
@@ -470,6 +464,12 @@
         "file": "pxl_20260111_035306067.jpg",
         "dishName": "Seasonal Small Sashimi Course",
         "caption": "Crescent-shaped dark ceramic bowl holding thick-cut seasonal sashimi with fresh Shizuoka wasabi, radish, cucumber, shiso leaf, lemon, and house sashimi sauce."
+      },
+      {
+        "file": "pxl_20260111_040030311.jpg",
+        "dishName": "Gindara Kasuzuke (Black Cod)",
+        "caption": "Sake-lees marinated black cod grilled and served over sliced lemon and squash on a small wire rack beside a dish of spinach with macadamia nuts and sesame.",
+        "standout": true
       },
       {
         "file": "pxl_20260111_040718389.jpg",
@@ -575,12 +575,6 @@
     "coverPhotoUrl": "/photos/taneda-2025-09-26/pxl_20250927_040631938.jpg",
     "photos": [
       {
-        "file": "pxl_20250927_040631938.jpg",
-        "dishName": "Blowtorched Otoro with Applesauce",
-        "caption": "Richly marbled fatty tuna nigiri charred with a blowtorch and topped with a bright golden dab of applesauce.",
-        "standout": true
-      },
-      {
         "file": "pxl_20250927_024344630.jpg",
         "dishName": "Taneda Exterior & Entrance",
         "caption": "Charred wood facade and wooden blade sign reading 'Taneda Sushi in Kaiseki' beside the matte black reservation-only entrance door."
@@ -674,6 +668,12 @@
         "caption": "Deep ruby-red soy-marinated lean bluefin tuna nigiri with delicate scoring on a dark textured ceramic slate."
       },
       {
+        "file": "pxl_20250927_040631938.jpg",
+        "dishName": "Blowtorched Otoro with Applesauce",
+        "caption": "Richly marbled fatty tuna nigiri charred with a blowtorch and topped with a bright golden dab of applesauce.",
+        "standout": true
+      },
+      {
         "file": "pxl_20250927_040842898.jpg",
         "dishName": "Seared Wagyu & Tempura Roll",
         "caption": "Rosy medium-rare slices of seared wagyu beef plated beside a crisp glazed tempura roll on a blue-brushed ceramic dish."
@@ -722,11 +722,6 @@
     "coverPhotoUrl": "/photos/sushi-kashiba-2024-01-20/pxl_20240120_041807069.jpg",
     "photos": [
       {
-        "file": "pxl_20240120_041807069.jpg",
-        "dishName": "Sea Urchin Gunkan Maki",
-        "caption": "Generous golden-orange uni nestled in crisp nori gunkan maki and topped with freshly grated wasabi."
-      },
-      {
         "file": "pxl_20240120_033435192.jpg",
         "dishName": "King Salmon Nigiri",
         "caption": "Glossy king salmon nigiri tied with a thin band of nori and an onion sliver on a dark slate plate beside pickled ginger."
@@ -769,6 +764,11 @@
         "standout": true
       },
       {
+        "file": "pxl_20240120_041807069.jpg",
+        "dishName": "Sea Urchin Gunkan Maki",
+        "caption": "Generous golden-orange uni nestled in crisp nori gunkan maki and topped with freshly grated wasabi."
+      },
+      {
         "file": "pxl_20240120_042753747.jpg",
         "dishName": "Torched Mackerel Nigiri",
         "caption": "Finely scored silver-skinned mackerel nigiri lightly seared to a smoky golden sheen on a dark slate plate."
@@ -806,11 +806,6 @@
     "coverPhotoUrl": "/photos/canlis-2023-03-17/pxl_20230318_054416253.jpg",
     "photos": [
       {
-        "file": "pxl_20230318_054416253.jpg",
-        "dishName": "Rye Bread & Cultured Butter",
-        "caption": "A dark, flaky-salt-topped rye boule scored into quarters and served on black stoneware with butter, a dark reduction, and sea salt."
-      },
-      {
         "file": "pxl_20230318_053348376.jpg",
         "dishName": "Chilled Soup with Herb Powder",
         "caption": "A dark ceramic bowl of creamy white soup dusted with green herb powder and dotted with amber oil beside a silver spoon."
@@ -819,6 +814,11 @@
         "file": "pxl_20230318_054407285.jpg",
         "dishName": "Canlis Salad",
         "caption": "The signature Canlis Salad of crisp romaine, cherry tomatoes, bacon, mint, croutons, and grated Romano cheese in a white stoneware bowl."
+      },
+      {
+        "file": "pxl_20230318_054416253.jpg",
+        "dishName": "Rye Bread & Cultured Butter",
+        "caption": "A dark, flaky-salt-topped rye boule scored into quarters and served on black stoneware with butter, a dark reduction, and sea salt."
       },
       {
         "file": "pxl_20230318_054518244.jpg",

@@ -38,16 +38,21 @@ interface ParsedRoute {
 
 function parseRouteUrl(rawUrl?: string): ParsedRoute {
   let pathname = '/';
+  let search = '';
 
   if (typeof rawUrl === 'string') {
     const parsed = new URL(rawUrl, 'https://howardeatsfood.local');
     pathname = parsed.pathname.replace(/\/+$/, '') || '/';
+    search = parsed.search;
   } else if (typeof window !== 'undefined') {
     pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+    search = window.location.search;
   }
 
   if (pathname === '/tools') {
-    return { view: 'tools', restaurantId: null };
+    const params = new URLSearchParams(search);
+    const restaurantId = params.get('restaurant')?.trim() || null;
+    return { view: 'tools', restaurantId };
   }
 
   const match = /^\/restaurants\/([^/]+)$/.exec(pathname);
@@ -75,7 +80,10 @@ export default function App({ initialUrl }: AppProps = {}) {
   const [searchQuery, setSearchQuery] = useState('');
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [takeoutModalOpen, setTakeoutModalOpen] = useState(false);
-  const [selectedToolRestaurantId, setSelectedToolRestaurantId] = useState<string | null>(null);
+  const [selectedToolRestaurantId, setSelectedToolRestaurantId] = useState<string | null>(() => {
+    const initial = parseRouteUrl(initialUrl);
+    return initial.view === 'tools' ? initial.restaurantId : null;
+  });
 
   // GitHub direct commit state (fine-grained PAT persisted in localStorage)
   const [githubConfig, setGithubConfig] = useState<GitHubRepoConfig>(DEFAULT_GITHUB_CONFIG);
@@ -132,7 +140,11 @@ export default function App({ initialUrl }: AppProps = {}) {
 
   useEffect(() => {
     const handlePopState = () => {
-      setRoute(parseRouteUrl());
+      const next = parseRouteUrl();
+      setRoute(next);
+      if (next.view === 'tools') {
+        setSelectedToolRestaurantId(next.restaurantId);
+      }
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -278,14 +290,29 @@ export default function App({ initialUrl }: AppProps = {}) {
     });
   };
 
+  const handleSelectToolRestaurant = useCallback((restaurantId: string | null) => {
+    setSelectedToolRestaurantId(restaurantId);
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (url.pathname.replace(/\/+$/, '') !== '/tools') return;
+    if (restaurantId) {
+      url.searchParams.set('restaurant', restaurantId);
+    } else {
+      url.searchParams.delete('restaurant');
+    }
+    window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+  }, []);
+
   const handleDeleteRestaurant = (id: string) => {
     setRestaurants((prev) => prev.filter((item) => item.id !== id));
-    setSelectedToolRestaurantId((prev) => (prev === id ? null : prev));
+    if (selectedToolRestaurantId === id) {
+      handleSelectToolRestaurant(null);
+    }
   };
 
   const handleCreateRestaurant = (entry: RestaurantEntry) => {
     setRestaurants((prev) => [entry, ...prev]);
-    setSelectedToolRestaurantId(entry.id);
+    handleSelectToolRestaurant(entry.id);
   };
 
   const handleResetToRepo = () => {
@@ -506,7 +533,7 @@ export default function App({ initialUrl }: AppProps = {}) {
               onOpenGooglePhotosImport={() => setTakeoutModalOpen(true)}
               onToggleQueue={handleToggleQueue}
               onResetToRepo={handleResetToRepo}
-              onSelectRestaurant={setSelectedToolRestaurantId}
+              onSelectRestaurant={handleSelectToolRestaurant}
               onUpdateRestaurant={handleUpdateRestaurant}
               onDeleteRestaurant={handleDeleteRestaurant}
               onViewRestaurant={navigateToRestaurant}

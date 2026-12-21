@@ -524,6 +524,8 @@ export function RestaurantEditor({
             <div className="flex flex-wrap items-center gap-2">
               {restaurant.photos.map((photo, index) => {
                 const isExcluded = excludedPhotoUrlSet.has(photo.url);
+                const isCover =
+                  photo.url === (restaurant.coverPhotoUrl || restaurant.photos[0]?.url);
                 return (
                   <button
                     key={photo.id}
@@ -557,6 +559,14 @@ export function RestaurantEditor({
                         className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded bg-[#0C0C0B]/85 text-[#F59A8E]"
                       >
                         <EyeOff className="h-2.5 w-2.5" aria-hidden="true" />
+                      </span>
+                    )}
+                    {isCover && (
+                      <span
+                        title="Cover photo"
+                        className="pointer-events-none absolute bottom-1 left-1 rounded bg-[#0C0C0B]/85 px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#52C088]"
+                      >
+                        Cover
                       </span>
                     )}
                   </button>

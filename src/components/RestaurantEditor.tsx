@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -18,7 +18,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import type { AutoPublishSettings, RestaurantEntry } from '../types/restaurant';
+import type { AutoPublishSettings, RestaurantEntry, RestaurantPhoto } from '../types/restaurant';
 import type { LastGitHubCommit } from '../lib/github';
 import {
   MAX_INSTAGRAM_PHOTOS,
@@ -27,6 +27,258 @@ import {
   resolveSelectedInstagramPhotos,
 } from '../lib/storage';
 import { MonographArtwork } from './MonographArtwork';
+
+const DRAFT_FLUSH_DEBOUNCE_MS = 300;
+
+interface PhotoThumbnailStripProps {
+  photos: RestaurantPhoto[];
+  activePhotoIndex: number;
+  coverPhotoUrl?: string;
+  excludedPhotoUrlSet: Set<string>;
+  onSelectIndex: (index: number) => void;
+}
+
+const PhotoThumbnailStrip = memo(function PhotoThumbnailStrip({
+  photos,
+  activePhotoIndex,
+  coverPhotoUrl,
+  excludedPhotoUrlSet,
+  onSelectIndex,
+}: PhotoThumbnailStripProps) {
+  const effectiveCoverUrl = coverPhotoUrl || photos[0]?.url;
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {photos.map((photo, index) => {
+        const isExcluded = excludedPhotoUrlSet.has(photo.url);
+        const isCover = photo.url === effectiveCoverUrl;
+        return (
+          <button
+            key={photo.id}
+            type="button"
+            onClick={() => onSelectIndex(index)}
+            className={`relative h-14 w-18 overflow-hidden rounded-lg border-2 transition-opacity cursor-pointer ${
+              index === activePhotoIndex
+                ? 'border-[#EB634E] opacity-100'
+                : isExcluded
+                  ? 'border-[#32302C] opacity-40 hover:opacity-75'
+                  : 'border-transparent opacity-65 hover:opacity-100'
+            }`}
+          >
+            <img
+              src={photo.url}
+              alt={photo.dishName || `Photo ${index + 1}`}
+              referrerPolicy="no-referrer"
+              className="h-full w-full object-cover"
+            />
+            {photo.standout && (
+              <span
+                title="Standout dish"
+                className="absolute left-1 top-1 flex h-4 w-4 items-center justify-center rounded bg-[#0C0C0B]/85 text-[#F2B56B]"
+              >
+                <Star className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
+              </span>
+            )}
+            {isExcluded && (
+              <span
+                title="Excluded from Instagram"
+                className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded bg-[#0C0C0B]/85 text-[#F59A8E]"
+              >
+                <EyeOff className="h-2.5 w-2.5" aria-hidden="true" />
+              </span>
+            )}
+            {isCover && (
+              <span
+                title="Cover photo"
+                className="pointer-events-none absolute bottom-1 left-1 rounded bg-[#0C0C0B]/85 px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#52C088]"
+              >
+                Cover
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+});
+
+interface InstagramPhotoSelectorGridProps {
+  restaurantName: string;
+  photos: RestaurantPhoto[];
+  selectedCount: number;
+  selectedOrderByUrl: Map<string, number>;
+  excludedCount: number;
+  excessInstagramPhotos: number;
+  needsInstagramExclusions: boolean;
+  onTogglePhoto: (url: string) => void;
+  onMovePhoto: (url: string, direction: -1 | 1) => void;
+  onExcludeBeyondMax: () => void;
+  onIncludeAll: () => void;
+  onExcludeAll: () => void;
+}
+
+const InstagramPhotoSelectorGrid = memo(function InstagramPhotoSelectorGrid({
+  restaurantName,
+  photos,
+  selectedCount,
+  selectedOrderByUrl,
+  excludedCount,
+  excessInstagramPhotos,
+  needsInstagramExclusions,
+  onTogglePhoto,
+  onMovePhoto,
+  onExcludeBeyondMax,
+  onIncludeAll,
+  onExcludeAll,
+}: InstagramPhotoSelectorGridProps) {
+  return (
+    <div className="rounded-xl border border-[#272623] bg-[#0F0F0D] p-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h4 className="font-serif text-lg font-medium text-[#F3F1EC]">
+            Include, Exclude &amp; Order Instagram Photos
+          </h4>
+          <p className="mt-0.5 text-xs text-[#9B968C]">
+            Click any photo to exclude it from Instagram (it stays on the restaurant page). Use
+            arrows on included photos to adjust slide order.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <span
+            className={`font-mono text-xs tabular-nums ${
+              needsInstagramExclusions ? 'font-medium text-[#F07C6C]' : 'text-[#9B968C]'
+            }`}
+          >
+            {selectedCount} / {MAX_INSTAGRAM_PHOTOS} included
+            {excludedCount > 0 && ` · ${excludedCount} excluded`}
+          </span>
+          {needsInstagramExclusions && (
+            <button
+              type="button"
+              onClick={onExcludeBeyondMax}
+              className="rounded-md bg-[#D14935] px-3 py-1.5 text-xs font-medium text-white whitespace-nowrap transition-colors hover:bg-[#E05A46] cursor-pointer"
+            >
+              Exclude Beyond {MAX_INSTAGRAM_PHOTOS}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onIncludeAll}
+            disabled={excludedCount === 0}
+            className="rounded-md border border-[#35332E] bg-[#1B1A18] px-3 py-1.5 text-xs font-medium text-[#F3F1EC] whitespace-nowrap transition-colors hover:bg-[#262522] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            Include All
+          </button>
+          <button
+            type="button"
+            onClick={onExcludeAll}
+            disabled={selectedCount === 0}
+            className="rounded-md border border-[#35332E] bg-[#1B1A18] px-3 py-1.5 text-xs font-medium text-[#9B968C] whitespace-nowrap transition-colors hover:text-[#F3F1EC] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            Exclude All
+          </button>
+        </div>
+      </div>
+
+      {needsInstagramExclusions && (
+        <p className="mt-3 text-xs text-[#F7B98B]">
+          {photos.length} photos total — exclude at least{' '}
+          <strong className="font-medium text-[#FCE0C8]">
+            {excessInstagramPhotos} more {excessInstagramPhotos === 1 ? 'photo' : 'photos'}
+          </strong>{' '}
+          so {MAX_INSTAGRAM_PHOTOS} or fewer remain for Instagram.
+        </p>
+      )}
+
+      <div className="mt-4 grid grid-cols-3 gap-2.5 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8">
+        {photos.map((photo, idx) => {
+          const selectedOrder = selectedOrderByUrl.get(photo.url);
+          const isIncluded = selectedOrder !== undefined;
+          const exceedsLimit = isIncluded && selectedOrder >= MAX_INSTAGRAM_PHOTOS;
+
+          return (
+            <div
+              key={photo.id}
+              className={`group relative aspect-square overflow-hidden rounded-lg border transition-all ${
+                exceedsLimit
+                  ? 'border-[#F07C6C] ring-2 ring-[#F07C6C]/70'
+                  : isIncluded
+                    ? 'border-[#D14935] ring-2 ring-[#D14935]/70'
+                    : 'border-[#272623] opacity-45 hover:opacity-75'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => onTogglePhoto(photo.url)}
+                aria-pressed={isIncluded}
+                aria-label={
+                  isIncluded
+                    ? `Exclude slide ${selectedOrder + 1} (${photo.dishName || `Photo ${idx + 1}`}) from Instagram`
+                    : `Include ${photo.dishName || `Photo ${idx + 1}`} in Instagram`
+                }
+                className="h-full w-full cursor-pointer"
+              >
+                <img
+                  src={photo.url}
+                  alt={photo.dishName || `${restaurantName} photo ${idx + 1}`}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover"
+                />
+              </button>
+
+              {isIncluded ? (
+                <>
+                  <span
+                    className={`pointer-events-none absolute left-1.5 top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded px-1 font-mono text-[11px] font-semibold tabular-nums text-white shadow ${
+                      exceedsLimit ? 'bg-[#B63524]' : 'bg-[#D14935]'
+                    }`}
+                  >
+                    {selectedOrder + 1}
+                  </span>
+
+                  {selectedCount > 1 && (
+                    <div className="absolute inset-x-1 bottom-1 flex items-center justify-between gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity">
+                      <button
+                        type="button"
+                        disabled={selectedOrder === 0}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onMovePhoto(photo.url, -1);
+                        }}
+                        aria-label={`Move slide ${selectedOrder + 1} earlier`}
+                        className="flex h-6 w-6 items-center justify-center rounded bg-[#0C0C0B]/85 text-[#F3F1EC] hover:bg-[#D14935] cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                      >
+                        <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={selectedOrder === selectedCount - 1}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onMovePhoto(photo.url, 1);
+                        }}
+                        aria-label={`Move slide ${selectedOrder + 1} later`}
+                        className="flex h-6 w-6 items-center justify-center rounded bg-[#0C0C0B]/85 text-[#F3F1EC] hover:bg-[#D14935] cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                      >
+                        <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <span className="pointer-events-none absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded bg-[#0C0C0B]/85 px-1.5 py-0.5 text-[10px] font-medium text-[#F59A8E]">
+                  <EyeOff className="h-2.5 w-2.5" aria-hidden="true" />
+                  Excluded
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+});
 
 interface RestaurantEditorProps {
   restaurants: RestaurantEntry[];
@@ -37,6 +289,7 @@ interface RestaurantEditorProps {
   githubCommitting: boolean;
   lastGitHubCommit: LastGitHubCommit | null;
   githubError: string | null;
+  flushDraftRef?: MutableRefObject<(() => RestaurantEntry | null) | null>;
   onSelectRestaurant: (restaurantId: string) => void;
   onUpdate: (updated: RestaurantEntry) => void;
   onDelete: (id: string) => void;
@@ -56,6 +309,7 @@ export function RestaurantEditor({
   githubCommitting,
   lastGitHubCommit,
   githubError,
+  flushDraftRef,
   onSelectRestaurant,
   onUpdate,
   onDelete,
@@ -80,7 +334,7 @@ export function RestaurantEditor({
     );
   }, [sortedRestaurants, filterQuery]);
 
-  const restaurant = useMemo(() => {
+  const sourceRestaurant = useMemo(() => {
     if (selectedRestaurantId) {
       const found = restaurants.find((r) => r.id === selectedRestaurantId);
       if (found) return found;
@@ -88,28 +342,99 @@ export function RestaurantEditor({
     return sortedRestaurants[0] ?? null;
   }, [restaurants, selectedRestaurantId, sortedRestaurants]);
 
+  // Buffer edits in local draft state so typing doesn't re-render App & InstagramHub on every keystroke.
+  const [draft, setDraft] = useState<RestaurantEntry | null>(sourceRestaurant);
+  const draftRef = useRef<RestaurantEntry | null>(sourceRestaurant);
+  const dirtyRef = useRef(false);
+  const flushTimerRef = useRef<number | null>(null);
+  const lastFlushedRef = useRef<RestaurantEntry | null>(null);
+  const onUpdateRef = useRef(onUpdate);
+  onUpdateRef.current = onUpdate;
+
+  const cancelPendingFlush = useCallback(() => {
+    if (flushTimerRef.current !== null) {
+      window.clearTimeout(flushTimerRef.current);
+      flushTimerRef.current = null;
+    }
+  }, []);
+
+  const flushDraft = useCallback((): RestaurantEntry | null => {
+    cancelPendingFlush();
+    if (!dirtyRef.current || !draftRef.current) {
+      return null;
+    }
+    const toFlush = draftRef.current;
+    dirtyRef.current = false;
+    lastFlushedRef.current = toFlush;
+    onUpdateRef.current(toFlush);
+    return toFlush;
+  }, [cancelPendingFlush]);
+
+  useEffect(() => {
+    if (!flushDraftRef) return;
+    flushDraftRef.current = flushDraft;
+    return () => {
+      flushDraftRef.current = null;
+    };
+  }, [flushDraftRef, flushDraft]);
+
+  // Flush any pending edits if the editor unmounts (e.g. navigating away from /tools).
+  useEffect(() => {
+    return () => {
+      flushDraft();
+    };
+  }, [flushDraft]);
+
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const [ratingText, setRatingText] = useState(
-    restaurant && restaurant.rating !== null ? String(restaurant.rating) : '',
+    sourceRestaurant && sourceRestaurant.rating !== null ? String(sourceRestaurant.rating) : '',
   );
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [igExpanded, setIgExpanded] = useState(false);
   const [igPreviewIndex, setIgPreviewIndex] = useState(0);
   const [copiedCaption, setCopiedCaption] = useState(false);
 
+  // Sync local draft when switching restaurants or when an external update occurs
+  // (e.g. GitHub pull, reset to repo, Google Photos import, or sidebar queue toggle).
+  useEffect(() => {
+    if (!sourceRestaurant) {
+      cancelPendingFlush();
+      dirtyRef.current = false;
+      draftRef.current = null;
+      setDraft(null);
+      return;
+    }
+
+    const currentDraft = draftRef.current;
+    if (currentDraft && currentDraft.id !== sourceRestaurant.id) {
+      flushDraft();
+      draftRef.current = sourceRestaurant;
+      setDraft(sourceRestaurant);
+      setActivePhotoIndex(0);
+      setRatingText(sourceRestaurant.rating !== null ? String(sourceRestaurant.rating) : '');
+      setConfirmDelete(false);
+      setIgPreviewIndex(0);
+      return;
+    }
+
+    if (sourceRestaurant === lastFlushedRef.current) {
+      return;
+    }
+
+    cancelPendingFlush();
+    dirtyRef.current = false;
+    draftRef.current = sourceRestaurant;
+    setDraft(sourceRestaurant);
+    setRatingText(sourceRestaurant.rating !== null ? String(sourceRestaurant.rating) : '');
+  }, [sourceRestaurant, cancelPendingFlush, flushDraft]);
+
+  const restaurant = draft;
+
   useEffect(() => {
     if (expandInstagramSignal > 0) {
       setIgExpanded(true);
     }
   }, [expandInstagramSignal]);
-
-  useEffect(() => {
-    if (!restaurant) return;
-    setActivePhotoIndex(0);
-    setRatingText(restaurant.rating !== null ? String(restaurant.rating) : '');
-    setConfirmDelete(false);
-    setIgPreviewIndex(0);
-  }, [restaurant?.id]);
 
   useEffect(() => {
     if (!restaurant) return;
@@ -122,6 +447,8 @@ export function RestaurantEditor({
     () => new Set(restaurant?.instagramExcludedPhotoUrls ?? []),
     [restaurant?.instagramExcludedPhotoUrls],
   );
+  const excludedPhotoUrlSetRef = useRef(excludedPhotoUrlSet);
+  excludedPhotoUrlSetRef.current = excludedPhotoUrlSet;
 
   const selectedInstagramPhotos = useMemo(
     () => (restaurant ? resolveSelectedInstagramPhotos(restaurant) : []),
@@ -132,6 +459,8 @@ export function RestaurantEditor({
       restaurant?.instagramExcludedPhotoUrls,
     ],
   );
+  const selectedInstagramPhotosRef = useRef(selectedInstagramPhotos);
+  selectedInstagramPhotosRef.current = selectedInstagramPhotos;
 
   const excessInstagramPhotos = Math.max(
     0,
@@ -173,6 +502,136 @@ export function RestaurantEditor({
     return [restaurant, ...filteredRestaurants];
   }, [filteredRestaurants, restaurant]);
 
+  const effectiveCaption = useMemo(() => {
+    if (!restaurant || !igExpanded) return '';
+    return typeof restaurant.instagramCaption === 'string'
+      ? restaurant.instagramCaption
+      : buildInstagramCaption(restaurant, autoPublishSettings);
+  }, [restaurant, igExpanded, autoPublishSettings]);
+
+  const updateFields = useCallback(
+    (patch: Partial<RestaurantEntry>, immediate = false) => {
+      const current = draftRef.current;
+      if (!current) return;
+      const next: RestaurantEntry = {
+        ...current,
+        ...patch,
+        updatedAt: new Date().toISOString(),
+      };
+      draftRef.current = next;
+      setDraft(next);
+
+      if (immediate) {
+        cancelPendingFlush();
+        dirtyRef.current = false;
+        lastFlushedRef.current = next;
+        onUpdateRef.current(next);
+        return;
+      }
+
+      dirtyRef.current = true;
+      cancelPendingFlush();
+      flushTimerRef.current = window.setTimeout(() => {
+        flushDraft();
+      }, DRAFT_FLUSH_DEBOUNCE_MS);
+    },
+    [cancelPendingFlush, flushDraft],
+  );
+
+  const updateInstagramPhotosState = useCallback(
+    (nextIncludedUrls: string[], nextExcludedUrls: string[]) => {
+      const current = draftRef.current;
+      if (!current) return;
+      const uniqueExcluded = Array.from(new Set(nextExcludedUrls));
+      const excludedSet = new Set(uniqueExcluded);
+      const uniqueIncluded = Array.from(new Set(nextIncludedUrls)).filter(
+        (u) => !excludedSet.has(u),
+      );
+      const canStayQueued =
+        uniqueIncluded.length > 0 && uniqueIncluded.length <= MAX_INSTAGRAM_PHOTOS;
+
+      updateFields(
+        {
+          instagramPhotoUrls: uniqueIncluded.length > 0 ? uniqueIncluded : undefined,
+          instagramExcludedPhotoUrls: uniqueExcluded.length > 0 ? uniqueExcluded : undefined,
+          publishToInstagram: canStayQueued ? current.publishToInstagram : false,
+        },
+        true,
+      );
+    },
+    [updateFields],
+  );
+
+  const handleToggleInstagramPhoto = useCallback(
+    (url: string) => {
+      const current = draftRef.current;
+      if (!current) return;
+      const currentIncluded = selectedInstagramPhotosRef.current.map((p) => p.url);
+      const currentExcluded = current.instagramExcludedPhotoUrls ?? [];
+
+      if (excludedPhotoUrlSetRef.current.has(url)) {
+        const nextExcluded = currentExcluded.filter((u) => u !== url);
+        const nextIncluded = [...currentIncluded, url];
+        updateInstagramPhotosState(nextIncluded, nextExcluded);
+        setIgPreviewIndex(nextIncluded.length - 1);
+        return;
+      }
+
+      const nextIncluded = currentIncluded.filter((u) => u !== url);
+      const nextExcluded = [...currentExcluded, url];
+      updateInstagramPhotosState(nextIncluded, nextExcluded);
+    },
+    [updateInstagramPhotosState],
+  );
+
+  const handleMoveInstagramPhoto = useCallback(
+    (url: string, direction: -1 | 1) => {
+      const current = draftRef.current;
+      if (!current) return;
+      const currentUrls = selectedInstagramPhotosRef.current.map((p) => p.url);
+      const idx = currentUrls.indexOf(url);
+      if (idx === -1) return;
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= currentUrls.length) return;
+      const next = [...currentUrls];
+      [next[idx], next[targetIdx]] = [next[targetIdx], next[idx]];
+      updateInstagramPhotosState(next, current.instagramExcludedPhotoUrls ?? []);
+      setIgPreviewIndex((prev) => {
+        if (prev === idx) return targetIdx;
+        if (prev === targetIdx) return idx;
+        return prev;
+      });
+    },
+    [updateInstagramPhotosState],
+  );
+
+  const handleExcludeBeyondMaxInstagramPhotos = useCallback(() => {
+    const current = draftRef.current;
+    if (!current) return;
+    const currentIncluded = selectedInstagramPhotosRef.current.map((p) => p.url);
+    const kept = currentIncluded.slice(0, MAX_INSTAGRAM_PHOTOS);
+    const trimmed = currentIncluded.slice(MAX_INSTAGRAM_PHOTOS);
+    const nextExcluded = [...(current.instagramExcludedPhotoUrls ?? []), ...trimmed];
+    updateInstagramPhotosState(kept, nextExcluded);
+    setIgPreviewIndex(0);
+  }, [updateInstagramPhotosState]);
+
+  const handleIncludeAllInstagramPhotos = useCallback(() => {
+    const current = draftRef.current;
+    if (!current) return;
+    const allUrls = current.photos.map((p) => p.url);
+    updateInstagramPhotosState(allUrls, []);
+    setIgPreviewIndex(0);
+  }, [updateInstagramPhotosState]);
+
+  const handleExcludeAllInstagramPhotos = useCallback(() => {
+    const current = draftRef.current;
+    if (!current) return;
+    const allUrls = current.photos.map((p) => p.url);
+    updateInstagramPhotosState([], allUrls);
+    setIgPreviewIndex(0);
+  }, [updateInstagramPhotosState]);
+
   if (!restaurant) {
     return (
       <div className="rounded-xl border border-[#272623] bg-[#151513] p-6 text-center">
@@ -183,19 +642,6 @@ export function RestaurantEditor({
       </div>
     );
   }
-
-  const effectiveCaption =
-    typeof restaurant.instagramCaption === 'string'
-      ? restaurant.instagramCaption
-      : buildInstagramCaption(restaurant, autoPublishSettings);
-
-  const updateFields = (patch: Partial<RestaurantEntry>) => {
-    onUpdate({
-      ...restaurant,
-      ...patch,
-      updatedAt: new Date().toISOString(),
-    });
-  };
 
   const handleRatingChange = (raw: string) => {
     setRatingText(raw);
@@ -212,7 +658,12 @@ export function RestaurantEditor({
 
   const handleCopyCaption = async () => {
     try {
-      await navigator.clipboard.writeText(effectiveCaption);
+      const caption =
+        effectiveCaption ||
+        (typeof restaurant.instagramCaption === 'string'
+          ? restaurant.instagramCaption
+          : buildInstagramCaption(restaurant, autoPublishSettings));
+      await navigator.clipboard.writeText(caption);
       setCopiedCaption(true);
       window.setTimeout(() => setCopiedCaption(false), 2000);
     } catch {
@@ -229,16 +680,19 @@ export function RestaurantEditor({
     const nextExcludedUrls = Array.isArray(restaurant.instagramExcludedPhotoUrls)
       ? restaurant.instagramExcludedPhotoUrls.filter((u) => u !== removed?.url)
       : undefined;
-    updateFields({
-      photos: nextPhotos,
-      ...(removed?.url && restaurant.coverPhotoUrl === removed.url
-        ? { coverPhotoUrl: undefined }
-        : {}),
-      instagramPhotoUrls:
-        nextSelectedUrls && nextSelectedUrls.length > 0 ? nextSelectedUrls : undefined,
-      instagramExcludedPhotoUrls:
-        nextExcludedUrls && nextExcludedUrls.length > 0 ? nextExcludedUrls : undefined,
-    });
+    updateFields(
+      {
+        photos: nextPhotos,
+        ...(removed?.url && restaurant.coverPhotoUrl === removed.url
+          ? { coverPhotoUrl: undefined }
+          : {}),
+        instagramPhotoUrls:
+          nextSelectedUrls && nextSelectedUrls.length > 0 ? nextSelectedUrls : undefined,
+        instagramExcludedPhotoUrls:
+          nextExcludedUrls && nextExcludedUrls.length > 0 ? nextExcludedUrls : undefined,
+      },
+      true,
+    );
   };
 
   const handleMakeCoverPhoto = (photoId: string) => {
@@ -254,12 +708,15 @@ export function RestaurantEditor({
       ];
     }
 
-    updateFields({
-      coverPhotoUrl: picked.url,
-      ...(nextInstagramPhotoUrls && nextInstagramPhotoUrls.length > 0
-        ? { instagramPhotoUrls: nextInstagramPhotoUrls }
-        : {}),
-    });
+    updateFields(
+      {
+        coverPhotoUrl: picked.url,
+        ...(nextInstagramPhotoUrls && nextInstagramPhotoUrls.length > 0
+          ? { instagramPhotoUrls: nextInstagramPhotoUrls }
+          : {}),
+      },
+      true,
+    );
     if (!excludedPhotoUrlSet.has(picked.url)) {
       setIgPreviewIndex(0);
     }
@@ -280,7 +737,7 @@ export function RestaurantEditor({
     const nextPhotos = restaurant.photos.map((p) =>
       p.id === photoId ? { ...p, standout: p.standout ? undefined : true } : p,
     );
-    updateFields({ photos: nextPhotos });
+    updateFields({ photos: nextPhotos }, true);
   };
 
   const handleCaptionChange = (value: string) => {
@@ -288,56 +745,7 @@ export function RestaurantEditor({
   };
 
   const handleResetCaption = () => {
-    updateFields({ instagramCaption: undefined });
-  };
-
-  const updateInstagramPhotosState = (nextIncludedUrls: string[], nextExcludedUrls: string[]) => {
-    const uniqueExcluded = Array.from(new Set(nextExcludedUrls));
-    const excludedSet = new Set(uniqueExcluded);
-    const uniqueIncluded = Array.from(new Set(nextIncludedUrls)).filter(
-      (u) => !excludedSet.has(u),
-    );
-    const canStayQueued =
-      uniqueIncluded.length > 0 && uniqueIncluded.length <= MAX_INSTAGRAM_PHOTOS;
-
-    updateFields({
-      instagramPhotoUrls: uniqueIncluded.length > 0 ? uniqueIncluded : undefined,
-      instagramExcludedPhotoUrls: uniqueExcluded.length > 0 ? uniqueExcluded : undefined,
-      publishToInstagram: canStayQueued ? restaurant.publishToInstagram : false,
-    });
-  };
-
-  const handleToggleInstagramPhoto = (url: string) => {
-    const currentIncluded = selectedInstagramPhotos.map((p) => p.url);
-    const currentExcluded = restaurant.instagramExcludedPhotoUrls ?? [];
-
-    if (excludedPhotoUrlSet.has(url)) {
-      const nextExcluded = currentExcluded.filter((u) => u !== url);
-      const nextIncluded = [...currentIncluded, url];
-      updateInstagramPhotosState(nextIncluded, nextExcluded);
-      setIgPreviewIndex(nextIncluded.length - 1);
-      return;
-    }
-
-    const nextIncluded = currentIncluded.filter((u) => u !== url);
-    const nextExcluded = [...currentExcluded, url];
-    updateInstagramPhotosState(nextIncluded, nextExcluded);
-  };
-
-  const handleMoveInstagramPhoto = (url: string, direction: -1 | 1) => {
-    const currentUrls = selectedInstagramPhotos.map((p) => p.url);
-    const idx = currentUrls.indexOf(url);
-    if (idx === -1) return;
-    const targetIdx = idx + direction;
-    if (targetIdx < 0 || targetIdx >= currentUrls.length) return;
-    const next = [...currentUrls];
-    [next[idx], next[targetIdx]] = [next[targetIdx], next[idx]];
-    updateInstagramPhotosState(next, restaurant.instagramExcludedPhotoUrls ?? []);
-    if (igPreviewIndex === idx) {
-      setIgPreviewIndex(targetIdx);
-    } else if (igPreviewIndex === targetIdx) {
-      setIgPreviewIndex(idx);
-    }
+    updateFields({ instagramCaption: undefined }, true);
   };
 
   const handleMakeFirstInstagramSlide = (url: string) => {
@@ -351,27 +759,6 @@ export function RestaurantEditor({
     setIgPreviewIndex(0);
   };
 
-  const handleExcludeBeyondMaxInstagramPhotos = () => {
-    const currentIncluded = selectedInstagramPhotos.map((p) => p.url);
-    const kept = currentIncluded.slice(0, MAX_INSTAGRAM_PHOTOS);
-    const trimmed = currentIncluded.slice(MAX_INSTAGRAM_PHOTOS);
-    const nextExcluded = [...(restaurant.instagramExcludedPhotoUrls ?? []), ...trimmed];
-    updateInstagramPhotosState(kept, nextExcluded);
-    setIgPreviewIndex(0);
-  };
-
-  const handleIncludeAllInstagramPhotos = () => {
-    const allUrls = restaurant.photos.map((p) => p.url);
-    updateInstagramPhotosState(allUrls, []);
-    setIgPreviewIndex(0);
-  };
-
-  const handleExcludeAllInstagramPhotos = () => {
-    const allUrls = restaurant.photos.map((p) => p.url);
-    updateInstagramPhotosState([], allUrls);
-    setIgPreviewIndex(0);
-  };
-
   const handleQueueToggle = (nextQueued: boolean) => {
     if (
       nextQueued &&
@@ -380,15 +767,22 @@ export function RestaurantEditor({
     ) {
       return;
     }
-    updateFields({
-      publishToInstagram: nextQueued,
-      instagramCaption: effectiveCaption,
-      instagramPhotoUrls: selectedInstagramPhotos.map((p) => p.url),
-      instagramExcludedPhotoUrls:
-        (restaurant.instagramExcludedPhotoUrls?.length ?? 0) > 0
-          ? restaurant.instagramExcludedPhotoUrls
-          : undefined,
-    });
+    const caption =
+      typeof restaurant.instagramCaption === 'string'
+        ? restaurant.instagramCaption
+        : buildInstagramCaption(restaurant, autoPublishSettings);
+    updateFields(
+      {
+        publishToInstagram: nextQueued,
+        instagramCaption: caption,
+        instagramPhotoUrls: selectedInstagramPhotos.map((p) => p.url),
+        instagramExcludedPhotoUrls:
+          (restaurant.instagramExcludedPhotoUrls?.length ?? 0) > 0
+            ? restaurant.instagramExcludedPhotoUrls
+            : undefined,
+      },
+      true,
+    );
   };
 
   const canEnableQueue =
@@ -421,6 +815,7 @@ export function RestaurantEditor({
               onClick={(e) => {
                 if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
                   e.preventDefault();
+                  flushDraft();
                   onViewPublicPage(restaurant.id);
                 }
               }}
@@ -451,7 +846,10 @@ export function RestaurantEditor({
           <select
             aria-label="Select restaurant to edit"
             value={restaurant.id}
-            onChange={(e) => onSelectRestaurant(e.target.value)}
+            onChange={(e) => {
+              flushDraft();
+              onSelectRestaurant(e.target.value);
+            }}
             className="min-h-[38px] rounded-lg border border-[#32302C] bg-[#0F0F0D] px-3 py-1.5 text-xs font-medium text-[#F3F1EC] cursor-pointer focus:border-[#EB634E] focus:outline-none sm:min-w-[240px]"
           >
             {selectOptions.length === 0 ? (
@@ -521,58 +919,13 @@ export function RestaurantEditor({
           </div>
 
           {restaurant.photos.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2">
-              {restaurant.photos.map((photo, index) => {
-                const isExcluded = excludedPhotoUrlSet.has(photo.url);
-                const isCover =
-                  photo.url === (restaurant.coverPhotoUrl || restaurant.photos[0]?.url);
-                return (
-                  <button
-                    key={photo.id}
-                    type="button"
-                    onClick={() => setActivePhotoIndex(index)}
-                    className={`relative h-14 w-18 overflow-hidden rounded-lg border-2 transition-opacity cursor-pointer ${
-                      index === activePhotoIndex
-                        ? 'border-[#EB634E] opacity-100'
-                        : isExcluded
-                          ? 'border-[#32302C] opacity-40 hover:opacity-75'
-                          : 'border-transparent opacity-65 hover:opacity-100'
-                    }`}
-                  >
-                    <img
-                      src={photo.url}
-                      alt={photo.dishName || `Photo ${index + 1}`}
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover"
-                    />
-                    {photo.standout && (
-                      <span
-                        title="Standout dish"
-                        className="absolute left-1 top-1 flex h-4 w-4 items-center justify-center rounded bg-[#0C0C0B]/85 text-[#F2B56B]"
-                      >
-                        <Star className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
-                      </span>
-                    )}
-                    {isExcluded && (
-                      <span
-                        title="Excluded from Instagram"
-                        className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded bg-[#0C0C0B]/85 text-[#F59A8E]"
-                      >
-                        <EyeOff className="h-2.5 w-2.5" aria-hidden="true" />
-                      </span>
-                    )}
-                    {isCover && (
-                      <span
-                        title="Cover photo"
-                        className="pointer-events-none absolute bottom-1 left-1 rounded bg-[#0C0C0B]/85 px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#52C088]"
-                      >
-                        Cover
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+            <PhotoThumbnailStrip
+              photos={restaurant.photos}
+              activePhotoIndex={activePhotoIndex}
+              coverPhotoUrl={restaurant.coverPhotoUrl}
+              excludedPhotoUrlSet={excludedPhotoUrlSet}
+              onSelectIndex={setActivePhotoIndex}
+            />
           )}
 
           {currentPhoto && (
@@ -611,6 +964,7 @@ export function RestaurantEditor({
                   onChange={(e) =>
                     handleUpdatePhotoMeta(currentPhoto.id, 'dishName', e.target.value)
                   }
+                  onBlur={flushDraft}
                   placeholder="Dish name"
                   aria-label="Dish name"
                   className="w-full rounded-md border border-[#32302C] bg-[#151513] px-3 py-2 text-sm text-[#F3F1EC] placeholder:text-[#7D786F] focus:border-[#EB634E] focus:outline-none"
@@ -621,6 +975,7 @@ export function RestaurantEditor({
                   onChange={(e) =>
                     handleUpdatePhotoMeta(currentPhoto.id, 'caption', e.target.value)
                   }
+                  onBlur={flushDraft}
                   placeholder="Photo note or lighting caption"
                   aria-label="Photo caption"
                   className="w-full rounded-md border border-[#32302C] bg-[#151513] px-3 py-2 text-sm text-[#F3F1EC] placeholder:text-[#7D786F] focus:border-[#EB634E] focus:outline-none"
@@ -661,7 +1016,7 @@ export function RestaurantEditor({
           )}
         </div>
 
-        {/* Right 6 cols: Restaurant Details & Review (live-synced to React state) */}
+        {/* Right 6 cols: Restaurant Details & Review (buffered locally, synced on blur/pause) */}
         <div className="space-y-5 lg:col-span-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
@@ -673,6 +1028,7 @@ export function RestaurantEditor({
                 type="text"
                 value={restaurant.name}
                 onChange={(e) => updateFields({ name: e.target.value })}
+                onBlur={flushDraft}
                 className="mt-1.5 w-full rounded-md border border-[#32302C] bg-[#0F0F0D] px-3 py-2 text-sm text-[#F3F1EC] focus:border-[#EB634E] focus:outline-none"
               />
             </div>
@@ -685,6 +1041,7 @@ export function RestaurantEditor({
                 type="date"
                 value={restaurant.visitDate}
                 onChange={(e) => updateFields({ visitDate: e.target.value })}
+                onBlur={flushDraft}
                 className="mt-1.5 w-full rounded-md border border-[#32302C] bg-[#0F0F0D] px-3 py-2 font-mono text-sm text-[#F3F1EC] focus:border-[#EB634E] focus:outline-none"
               />
             </div>
@@ -700,6 +1057,7 @@ export function RestaurantEditor({
                 type="text"
                 value={restaurant.city}
                 onChange={(e) => updateFields({ city: e.target.value })}
+                onBlur={flushDraft}
                 className="mt-1.5 w-full rounded-md border border-[#32302C] bg-[#0F0F0D] px-3 py-2 text-sm text-[#F3F1EC] focus:border-[#EB634E] focus:outline-none"
               />
             </div>
@@ -715,6 +1073,7 @@ export function RestaurantEditor({
                 type="text"
                 value={restaurant.neighborhood}
                 onChange={(e) => updateFields({ neighborhood: e.target.value })}
+                onBlur={flushDraft}
                 className="mt-1.5 w-full rounded-md border border-[#32302C] bg-[#0F0F0D] px-3 py-2 text-sm text-[#F3F1EC] focus:border-[#EB634E] focus:outline-none"
               />
             </div>
@@ -730,6 +1089,7 @@ export function RestaurantEditor({
                 type="text"
                 value={restaurant.cuisine}
                 onChange={(e) => updateFields({ cuisine: e.target.value })}
+                onBlur={flushDraft}
                 placeholder="Japanese, American, French..."
                 className="mt-1.5 w-full rounded-md border border-[#32302C] bg-[#0F0F0D] px-3 py-2 text-sm text-[#F3F1EC] placeholder:text-[#7D786F] focus:border-[#EB634E] focus:outline-none"
               />
@@ -748,6 +1108,7 @@ export function RestaurantEditor({
                 onChange={(e) =>
                   updateFields({ cuisineSubtype: e.target.value || undefined })
                 }
+                onBlur={flushDraft}
                 placeholder="Edomae Omakase, Kaiseki, Neo-Bistro..."
                 className="mt-1.5 w-full rounded-md border border-[#32302C] bg-[#0F0F0D] px-3 py-2 text-sm text-[#F3F1EC] placeholder:text-[#7D786F] focus:border-[#EB634E] focus:outline-none"
               />
@@ -767,6 +1128,7 @@ export function RestaurantEditor({
                 max="10"
                 value={ratingText}
                 onChange={(e) => handleRatingChange(e.target.value)}
+                onBlur={flushDraft}
                 placeholder="9.4"
                 className="mt-1.5 w-full rounded-md border border-[#32302C] bg-[#0F0F0D] px-3 py-2 font-mono text-sm text-[#F3F1EC] placeholder:text-[#7D786F] focus:border-[#EB634E] focus:outline-none"
               />
@@ -778,7 +1140,7 @@ export function RestaurantEditor({
                   <button
                     key={stars}
                     type="button"
-                    onClick={() => updateFields({ michelinStars: stars })}
+                    onClick={() => updateFields({ michelinStars: stars }, true)}
                     className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1 rounded-md border text-xs font-medium cursor-pointer transition-colors ${
                       restaurant.michelinStars === stars
                         ? 'border-[#D14935] bg-[#D14935] text-white'
@@ -808,6 +1170,7 @@ export function RestaurantEditor({
               type="text"
               value={restaurant.summary}
               onChange={(e) => updateFields({ summary: e.target.value })}
+              onBlur={flushDraft}
               placeholder="One-line editorial takeaway..."
               className="mt-1.5 w-full rounded-md border border-[#32302C] bg-[#0F0F0D] px-3 py-2 text-sm text-[#F3F1EC] placeholder:text-[#7D786F] focus:border-[#EB634E] focus:outline-none"
             />
@@ -822,6 +1185,7 @@ export function RestaurantEditor({
               rows={8}
               value={restaurant.review}
               onChange={(e) => updateFields({ review: e.target.value })}
+              onBlur={flushDraft}
               placeholder="Write your full review, pacing impressions, wine pairings, and atmosphere notes..."
               className="mt-1.5 w-full rounded-md border border-[#32302C] bg-[#0F0F0D] px-3 py-2 text-sm leading-relaxed text-[#F3F1EC] placeholder:text-[#7D786F] focus:border-[#EB634E] focus:outline-none"
             />
@@ -1130,6 +1494,7 @@ export function RestaurantEditor({
               maxLength={2200}
               value={effectiveCaption}
               onChange={(e) => handleCaptionChange(e.target.value)}
+              onBlur={flushDraft}
               className="w-full rounded-xl border border-[#32302C] bg-[#0F0F0D] p-4 text-sm leading-relaxed text-[#F3F1EC] focus:border-[#EB634E] focus:outline-none"
             />
 
@@ -1171,151 +1536,20 @@ export function RestaurantEditor({
 
         {/* Full-width Photo Selector & Exclusion Grid */}
         {restaurant.photos.length > 0 && (
-          <div className="rounded-xl border border-[#272623] bg-[#0F0F0D] p-5">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h4 className="font-serif text-lg font-medium text-[#F3F1EC]">
-                  Include, Exclude &amp; Order Instagram Photos
-                </h4>
-                <p className="mt-0.5 text-xs text-[#9B968C]">
-                  Click any photo to exclude it from Instagram (it stays on the restaurant page).
-                  Use arrows on included photos to adjust slide order.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                <span
-                  className={`font-mono text-xs tabular-nums ${
-                    needsInstagramExclusions ? 'font-medium text-[#F07C6C]' : 'text-[#9B968C]'
-                  }`}
-                >
-                  {selectedInstagramPhotos.length} / {MAX_INSTAGRAM_PHOTOS} included
-                  {excludedPhotoUrlSet.size > 0 && ` · ${excludedPhotoUrlSet.size} excluded`}
-                </span>
-                {needsInstagramExclusions && (
-                  <button
-                    type="button"
-                    onClick={handleExcludeBeyondMaxInstagramPhotos}
-                    className="rounded-md bg-[#D14935] px-3 py-1.5 text-xs font-medium text-white whitespace-nowrap transition-colors hover:bg-[#E05A46] cursor-pointer"
-                  >
-                    Exclude Beyond {MAX_INSTAGRAM_PHOTOS}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={handleIncludeAllInstagramPhotos}
-                  disabled={excludedPhotoUrlSet.size === 0}
-                  className="rounded-md border border-[#35332E] bg-[#1B1A18] px-3 py-1.5 text-xs font-medium text-[#F3F1EC] whitespace-nowrap transition-colors hover:bg-[#262522] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  Include All
-                </button>
-                <button
-                  type="button"
-                  onClick={handleExcludeAllInstagramPhotos}
-                  disabled={selectedInstagramPhotos.length === 0}
-                  className="rounded-md border border-[#35332E] bg-[#1B1A18] px-3 py-1.5 text-xs font-medium text-[#9B968C] whitespace-nowrap transition-colors hover:text-[#F3F1EC] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  Exclude All
-                </button>
-              </div>
-            </div>
-
-            {needsInstagramExclusions && (
-              <p className="mt-3 text-xs text-[#F7B98B]">
-                {restaurant.photos.length} photos total — exclude at least{' '}
-                <strong className="font-medium text-[#FCE0C8]">
-                  {excessInstagramPhotos} more {excessInstagramPhotos === 1 ? 'photo' : 'photos'}
-                </strong>{' '}
-                so {MAX_INSTAGRAM_PHOTOS} or fewer remain for Instagram.
-              </p>
-            )}
-
-            <div className="mt-4 grid grid-cols-3 gap-2.5 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8">
-              {restaurant.photos.map((photo, idx) => {
-                const selectedOrder = selectedOrderByUrl.get(photo.url);
-                const isIncluded = selectedOrder !== undefined;
-                const exceedsLimit = isIncluded && selectedOrder >= MAX_INSTAGRAM_PHOTOS;
-
-                return (
-                  <div
-                    key={photo.id}
-                    className={`group relative aspect-square overflow-hidden rounded-lg border transition-all ${
-                      exceedsLimit
-                        ? 'border-[#F07C6C] ring-2 ring-[#F07C6C]/70'
-                        : isIncluded
-                          ? 'border-[#D14935] ring-2 ring-[#D14935]/70'
-                          : 'border-[#272623] opacity-45 hover:opacity-75'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => handleToggleInstagramPhoto(photo.url)}
-                      aria-pressed={isIncluded}
-                      aria-label={
-                        isIncluded
-                          ? `Exclude slide ${selectedOrder + 1} (${photo.dishName || `Photo ${idx + 1}`}) from Instagram`
-                          : `Include ${photo.dishName || `Photo ${idx + 1}`} in Instagram`
-                      }
-                      className="h-full w-full cursor-pointer"
-                    >
-                      <img
-                        src={photo.url}
-                        alt={photo.dishName || `${restaurant.name} photo ${idx + 1}`}
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover"
-                      />
-                    </button>
-
-                    {isIncluded ? (
-                      <>
-                        <span
-                          className={`pointer-events-none absolute left-1.5 top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded px-1 font-mono text-[11px] font-semibold tabular-nums text-white shadow ${
-                            exceedsLimit ? 'bg-[#B63524]' : 'bg-[#D14935]'
-                          }`}
-                        >
-                          {selectedOrder + 1}
-                        </span>
-
-                        {selectedInstagramPhotos.length > 1 && (
-                          <div className="absolute inset-x-1 bottom-1 flex items-center justify-between gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity">
-                            <button
-                              type="button"
-                              disabled={selectedOrder === 0}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleMoveInstagramPhoto(photo.url, -1);
-                              }}
-                              aria-label={`Move slide ${selectedOrder + 1} earlier`}
-                              className="flex h-6 w-6 items-center justify-center rounded bg-[#0C0C0B]/85 text-[#F3F1EC] hover:bg-[#D14935] cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
-                            >
-                              <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                            </button>
-                            <button
-                              type="button"
-                              disabled={selectedOrder === selectedInstagramPhotos.length - 1}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleMoveInstagramPhoto(photo.url, 1);
-                              }}
-                              aria-label={`Move slide ${selectedOrder + 1} later`}
-                              className="flex h-6 w-6 items-center justify-center rounded bg-[#0C0C0B]/85 text-[#F3F1EC] hover:bg-[#D14935] cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
-                            >
-                              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                            </button>
-                          </div>
-                        )}
-                      </>
-                    ) : (
-                      <span className="pointer-events-none absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded bg-[#0C0C0B]/85 px-1.5 py-0.5 text-[10px] font-medium text-[#F59A8E]">
-                        <EyeOff className="h-2.5 w-2.5" aria-hidden="true" />
-                        Excluded
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          <InstagramPhotoSelectorGrid
+            restaurantName={restaurant.name}
+            photos={restaurant.photos}
+            selectedCount={selectedInstagramPhotos.length}
+            selectedOrderByUrl={selectedOrderByUrl}
+            excludedCount={excludedPhotoUrlSet.size}
+            excessInstagramPhotos={excessInstagramPhotos}
+            needsInstagramExclusions={needsInstagramExclusions}
+            onTogglePhoto={handleToggleInstagramPhoto}
+            onMovePhoto={handleMoveInstagramPhoto}
+            onExcludeBeyondMax={handleExcludeBeyondMaxInstagramPhotos}
+            onIncludeAll={handleIncludeAllInstagramPhotos}
+            onExcludeAll={handleExcludeAllInstagramPhotos}
+          />
         )}
           </div>
         )}
@@ -1339,6 +1573,8 @@ export function RestaurantEditor({
               <button
                 type="button"
                 onClick={() => {
+                  cancelPendingFlush();
+                  dirtyRef.current = false;
                   onDelete(restaurant.id);
                   setConfirmDelete(false);
                 }}
@@ -1360,14 +1596,15 @@ export function RestaurantEditor({
             <button
               type="button"
               disabled={githubCommitting}
-              onClick={() =>
+              onClick={() => {
+                const latest = flushDraft() ?? restaurant;
                 void onCommitToGitHub(
                   isQueued
-                    ? `Publish ${restaurant.name} to @howard.eats.food`
-                    : `Update ${restaurant.name}`,
-                  restaurant,
-                )
-              }
+                    ? `Publish ${latest.name} to @howard.eats.food`
+                    : `Update ${latest.name}`,
+                  latest,
+                );
+              }}
               className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-[#D14935] px-5 py-2 text-sm font-medium text-white whitespace-nowrap transition-colors hover:bg-[#E05A46] cursor-pointer disabled:opacity-50"
             >
               <GitCommitHorizontal className="h-4 w-4" aria-hidden="true" />

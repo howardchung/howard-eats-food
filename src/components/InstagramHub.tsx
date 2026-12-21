@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   Check,
   CheckCircle2,
@@ -53,6 +53,7 @@ interface InstagramHubProps {
   onCommitToGitHub: (
     commitMessage?: string,
     overrideEntry?: RestaurantEntry,
+    overrideList?: RestaurantEntry[],
   ) => Promise<boolean>;
   onPullFromGitHub: () => Promise<boolean>;
   onAddRestaurant: () => void;
@@ -97,8 +98,16 @@ export function InstagramHub({
   const [commitMessage, setCommitMessage] = useState('');
   const [pullSuccess, setPullSuccess] = useState(false);
   const [expandInstagramSignal, setExpandInstagramSignal] = useState(0);
+  const editorFlushRef = useRef<(() => RestaurantEntry | null) | null>(null);
+
+  const getLatestRestaurants = (): RestaurantEntry[] => {
+    const flushed = editorFlushRef.current?.();
+    if (!flushed) return restaurants;
+    return restaurants.map((r) => (r.id === flushed.id ? flushed : r));
+  };
 
   const openInEditor = (restaurant: RestaurantEntry, scrollToInstagram = false) => {
+    editorFlushRef.current?.();
     onSelectRestaurant(restaurant.id);
     if (scrollToInstagram) {
       setExpandInstagramSignal((n) => n + 1);
@@ -109,28 +118,43 @@ export function InstagramHub({
     }, 30);
   };
 
-  const queuedRestaurants = restaurants.filter((r) => r.publishToInstagram === true);
-  const pendingInlinePhotoCount = countInlinePhotos(restaurants);
+  const queuedRestaurants = useMemo(
+    () => restaurants.filter((r) => r.publishToInstagram === true),
+    [restaurants],
+  );
 
-  const publishedPosts = restaurants
-    .flatMap((restaurant) =>
-      restaurant.instagramPosts.map((post) => ({
-        restaurant,
-        post,
-      })),
-    )
-    .sort((a, b) => b.post.publishedAt.localeCompare(a.post.publishedAt));
+  const pendingInlinePhotoCount = useMemo(
+    () => countInlinePhotos(restaurants),
+    [restaurants],
+  );
 
-  const readyToQueue = restaurants.filter(
-    (r) =>
-      !r.publishToInstagram &&
-      r.photos.length > 0 &&
-      r.instagramPosts.length === 0,
+  const publishedPosts = useMemo(
+    () =>
+      restaurants
+        .flatMap((restaurant) =>
+          restaurant.instagramPosts.map((post) => ({
+            restaurant,
+            post,
+          })),
+        )
+        .sort((a, b) => b.post.publishedAt.localeCompare(a.post.publishedAt)),
+    [restaurants],
+  );
+
+  const readyToQueue = useMemo(
+    () =>
+      restaurants.filter(
+        (r) =>
+          !r.publishToInstagram &&
+          r.photos.length > 0 &&
+          r.instagramPosts.length === 0,
+      ),
+    [restaurants],
   );
 
   const handleCopyJson = async () => {
     try {
-      await navigator.clipboard.writeText(serializeRestaurantsJson(restaurants));
+      await navigator.clipboard.writeText(serializeRestaurantsJson(getLatestRestaurants()));
       setCopiedJson(true);
       window.setTimeout(() => setCopiedJson(false), 2000);
     } catch {
@@ -147,7 +171,8 @@ export function InstagramHub({
   };
 
   const handleCommitClick = async () => {
-    const ok = await onCommitToGitHub(commitMessage);
+    const flushed = editorFlushRef.current?.();
+    const ok = await onCommitToGitHub(commitMessage, flushed ?? undefined);
     if (ok) {
       setCommitMessage('');
     }
@@ -209,7 +234,7 @@ export function InstagramHub({
             </button>
             <button
               type="button"
-              onClick={() => downloadRestaurantsJson(restaurants)}
+              onClick={() => downloadRestaurantsJson(getLatestRestaurants())}
               className="inline-flex min-h-[42px] items-center gap-2 rounded-md border border-[#35332E] bg-[#151513] px-4 py-2 text-sm font-medium text-[#F3F1EC] whitespace-nowrap transition-colors hover:bg-[#22211E] cursor-pointer"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
@@ -245,6 +270,7 @@ export function InstagramHub({
             githubCommitting={githubBusy === 'committing'}
             lastGitHubCommit={lastGitHubCommit}
             githubError={githubError}
+            flushDraftRef={editorFlushRef}
             onSelectRestaurant={onSelectRestaurant}
             onUpdate={onUpdateRestaurant}
             onDelete={onDeleteRestaurant}

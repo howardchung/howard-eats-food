@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const IG_GRAPH_BASE = 'https://graph.instagram.com/v21.0';
+const IG_LOGIN_GRAPH_BASE = 'https://graph.instagram.com/v21.0';
+const FB_GRAPH_BASE = 'https://graph.facebook.com/v21.0';
 const RESTAURANTS_PATH = path.resolve(process.cwd(), 'src', 'data', 'restaurants.json');
 const PUBLIC_PHOTOS_DIR = path.resolve(process.cwd(), 'public', 'photos');
 const SUPPORTED_PHOTO_EXT = /\.(jpe?g|png|webp|avif|gif)$/i;
@@ -81,11 +82,19 @@ function getRestaurantPhotoUrls(entry) {
   return includedUrls;
 }
 
-const accessToken = process.env.INSTAGRAM_ACCESS_TOKEN?.trim();
+const accessToken = (process.env.INSTAGRAM_ACCESS_TOKEN || '')
+  .trim()
+  .replace(/^Bearer\s+/i, '')
+  .replace(/^['"]+|['"]+$/g, '')
+  .replace(/\s+/g, '');
+
 if (!accessToken) {
   console.error('Missing INSTAGRAM_ACCESS_TOKEN environment variable.');
   process.exit(1);
 }
+
+const isFacebookGraphToken = /^EAA/i.test(accessToken);
+const GRAPH_BASE = isFacebookGraphToken ? FB_GRAPH_BASE : IG_LOGIN_GRAPH_BASE;
 
 const githubRepo = process.env.GITHUB_REPOSITORY?.trim() || '';
 const githubBranch = process.env.GITHUB_REF_NAME?.trim() || 'main';
@@ -189,22 +198,35 @@ function resolvePublicPhotoUrl(rawUrl) {
   throw new Error(`Unsupported photo URL format (must be https:// or /photos/...): ${url}`);
 }
 
+function formatApiError(data, fallbackMessage) {
+  const baseMessage = data?.error?.message || fallbackMessage;
+  if (/cannot parse access token/i.test(baseMessage)) {
+    const tokenHint = accessToken.startsWith('EAA')
+      ? 'EAA...'
+      : accessToken.startsWith('IG')
+        ? 'IG...'
+        : 'unknown prefix';
+    return `${baseMessage} (host=${GRAPH_BASE}, token=${tokenHint}, length=${accessToken.length}). Check that the INSTAGRAM_ACCESS_TOKEN GitHub secret contains the raw Meta/Instagram token with no extra characters.`;
+  }
+  return baseMessage;
+}
+
 async function igPost(endpoint, params) {
   const body = new URLSearchParams({ ...params, access_token: accessToken });
-  const resp = await fetch(`${IG_GRAPH_BASE}${endpoint}`, {
+  const resp = await fetch(`${GRAPH_BASE}${endpoint}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body,
   });
   const data = await resp.json().catch(() => ({}));
   if (!resp.ok || data.error) {
-    throw new Error(data.error?.message || `Instagram API POST ${endpoint} failed (${resp.status})`);
+    throw new Error(formatApiError(data, `Instagram API POST ${endpoint} failed (${resp.status})`));
   }
   return data;
 }
 
 async function igGet(endpoint, query = {}) {
-  const url = new URL(`${IG_GRAPH_BASE}${endpoint}`);
+  const url = new URL(`${GRAPH_BASE}${endpoint}`);
   for (const [k, v] of Object.entries(query)) {
     url.searchParams.set(k, v);
   }
@@ -212,7 +234,7 @@ async function igGet(endpoint, query = {}) {
   const resp = await fetch(url);
   const data = await resp.json().catch(() => ({}));
   if (!resp.ok || data.error) {
-    throw new Error(data.error?.message || `Instagram API GET ${endpoint} failed (${resp.status})`);
+    throw new Error(formatApiError(data, `Instagram API GET ${endpoint} failed (${resp.status})`));
   }
   return data;
 }
@@ -231,13 +253,65 @@ async function waitForContainer(creationId) {
 }
 
 async function resolveAccount() {
-  const profile = await igGet('/me', { fields: 'user_id,username' });
-  const igUserId = String(profile.user_id || profile.id || '');
-  const username = String(profile.username || 'howard.eats.food');
-  if (!igUserId) {
-    throw new Error('Could not resolve Instagram creator user ID.');
+  if (!isFacebookGraphToken) {
+    const profile = await igGet('/me', { fields: 'user_id,username' });
+    const igUserId = String(profile.user_id || profile.id || '');
+    const username = String(profile.username || 'howard.eats.food');
+    if (!igUserId) {
+      throw new Error('Could not resolve Instagram creator user ID.');
+    }
+    return { igUserId, username };
   }
-  return { igUserId, username };
+
+  const explicitAccountId = process.env.INSTAGRAM_ACCOUNT_ID?.trim();
+  if (explicitAccountId) {
+    const profile = await igGet(`/${encodeURIComponent(explicitAccountId)}`, {
+      fields: 'id,username',
+    });
+    return {
+      igUserId: String(profile.id || explicitAccountId),
+      username: String(profile.username || 'howard.eats.food'),
+    };
+  }
+
+  // Page access tokens expose instagram_business_account directly on /me
+  try {
+    const me = await igGet('/me', {
+      fields: 'id,name,instagram_business_account{id,username}',
+    });
+    if (me.instagram_business_account?.id) {
+      return {
+        igUserId: String(me.instagram_business_account.id),
+        username: String(me.instagram_business_account.username || 'howard.eats.food'),
+      };
+    }
+  } catch {
+    // System User / Facebook User tokens resolve connected pages via /me/accounts instead
+  }
+
+  const accounts = await igGet('/me/accounts', {
+    fields: 'id,name,instagram_business_account{id,username}',
+    limit: '50',
+  });
+  const pages = Array.isArray(accounts.data) ? accounts.data : [];
+  const connected = pages
+    .map((p) => p?.instagram_business_account)
+    .filter((ig) => ig && ig.id);
+
+  const preferred =
+    connected.find((ig) => String(ig.username || '').toLowerCase() === 'howard.eats.food') ||
+    connected[0];
+
+  if (!preferred?.id) {
+    throw new Error(
+      'Could not find a linked Instagram Business/Creator account via Facebook Graph API. Link @howard.eats.food to a Facebook Page assigned to this token (with pages_show_list + instagram_content_publish), or set the INSTAGRAM_ACCOUNT_ID secret.',
+    );
+  }
+
+  return {
+    igUserId: String(preferred.id),
+    username: String(preferred.username || 'howard.eats.food'),
+  };
 }
 
 async function publishRestaurant(entry, account) {
